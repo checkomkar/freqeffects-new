@@ -8,12 +8,14 @@ export function CustomOrder({ whatsapp, email }: { whatsapp: string; email: stri
   const dialog = useRef<HTMLDialogElement>(null);
   const [covered, setCovered] = useState(false);
 
-  // The landing film puts its own text where the button sits, so step aside until it has passed.
+  // The landing film and the cable pull put their own text where the button sits, so step aside for them.
   useEffect(() => {
     const check = () => {
       const film = document.querySelector('.film')?.getBoundingClientRect();
       const onHero = scrollY < innerHeight * 0.2 && innerWidth > innerHeight * 0.8;
-      setCovered(!!film && film.bottom > innerHeight * 0.9 && !onHero);
+      const pull = document.querySelector('.pull')?.getBoundingClientRect();
+      const inFilm = !!film && film.bottom > innerHeight * 0.9 && !onHero;
+      setCovered(inFilm || (!!pull && pull.top < innerHeight * 0.3 && pull.bottom > innerHeight * 0.9));
     };
     check();
     addEventListener('scroll', check, { passive: true });

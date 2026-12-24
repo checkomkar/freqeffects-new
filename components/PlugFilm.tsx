@@ -73,7 +73,7 @@ export function PlugFilm() {
     for (let d = 0; d < COUNT && !img; d++) { const i = list[f - d] ? f - d : f + d; img = list[i]; if (img) want.current.shown = i; }
     const [iw, ih] = tall ? [9, 16] : [16, 9];
     const s = Math.max(W / iw, H / ih), w = iw * s, h = ih * s, ox = (W - w) / 2;
-    const oy = (H - h) / 2 - (tall ? ramp(p, 0.84, 0.95) * H * 0.27 : 0); // phones: lift the closed plug clear of the text
+    const oy = (H - h) / 2 - (tall ? ramp(p, 0.84, 0.95) * H * 0.38 : 0); // phones: lift the closed plug clear of the text
     const c = cv.getContext('2d')!;
     c.clearRect(0, 0, cv.width, cv.height);
     if (img) {
@@ -92,7 +92,8 @@ export function PlugFilm() {
       const el = labels.current[id];
       if (!el) return;
       show(el, ramp(p, 0.31 + i * 0.022, 0.35 + i * 0.022) * (1 - ramp(p, 0.5, 0.53)));
-      const [x, y] = at(id);
+      const [x, y0] = at(id);
+      const y = tall && id === 'shell' ? Math.min(y0, H - 90) : tall && id === 'tip' ? Math.min(y0, H - 192) : y0; // short phones: keep both lower labels on screen
       el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     });
     const [jx, jy] = at('joint'), r = ramp(p, 0.53, 0.65), wipe = ramp(p, 0.81, 0.92);

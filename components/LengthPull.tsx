@@ -26,7 +26,7 @@ export function LengthPull() {
           <div className="sm:w-[22rem]"><p className="text-lg">Not 3 metres or 6. Exactly what your room, rack or pedalboard needs, down to the centimetre.</p><Link href="/build" className="btn btn-white mt-6">Build your own</Link></div>
         </div>
         <div ref={cable} className="pull-cable" aria-hidden style={{ transform: reduced ? 'translateX(20vw)' : 'translateX(78vw)' }} />
-        <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-3 pb-8 sm:pb-12" aria-hidden={!reduced}>
+        <div className="wrap flex flex-col gap-x-10 gap-y-3 pb-8 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:pb-12" aria-hidden={!reduced}>
           <p className="num text-[clamp(5rem,17vw,16rem)] font-medium leading-[.8] !tracking-[-.06em]">{length.toFixed(1)}<span className="ml-[.12em] text-[.32em] !tracking-normal">metres</span></p>
           <p className="text-lg sm:w-[22rem]"><strong className="num block text-3xl font-semibold">{rupees(priceOf({ kind: 'instrument', cable: 'mogami-2524', length, ends: 'ss', finish: 'black', sleeve: 'red', pack: 1 })!)}</strong>in Mogami 2524<span className="mt-1 block">{uses.find(([x]) => length <= x)![1]}</span></p>
         </div>
