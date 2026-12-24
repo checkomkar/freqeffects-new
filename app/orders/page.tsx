@@ -19,7 +19,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
   const { show } = await searchParams, view = views.find(([v]) => v === show)?.[0] ?? 'open', orders = await listOrders(view);
   return (
     <div className="wrap pb-24">
-      <div className="flex flex-wrap items-end justify-between gap-4 pt-12"><h1>Orders</h1><form action={logout}><button className="link">Sign out</button></form></div>
+      <div className="flex flex-wrap items-end justify-between gap-4 pt-12"><h1>Orders</h1><div className="flex gap-6"><Link className="link" href="/orders/reviews">Reviews</Link><form action={logout}><button className="link">Sign out</button></form></div></div>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-b border-black/30 pb-5">
         <nav aria-label="Which orders" className="flex gap-6">{views.map(([v, l]) => <Link key={v} href={`/orders?show=${v}`} aria-current={v === view ? 'page' : undefined} className={v === view ? 'link font-semibold' : 'hover:underline'}>{l}</Link>)}</nav>
         <FindMissing />

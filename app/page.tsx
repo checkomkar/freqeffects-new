@@ -6,11 +6,14 @@ import { CableChoice, type Choice } from '@/components/CableChoice';
 import { Faq } from '@/components/JsonLd';
 import { LengthPull } from '@/components/LengthPull';
 import { PlugFilm } from '@/components/PlugFilm';
+import { Reviews } from '@/components/Reviews';
 import { ToneTool } from '@/components/ToneTool';
 import { categories, lengthLabel, productBySlug, productPrice, products } from '@/lib/catalog';
+import { publicReviews } from '@/lib/review-store';
 import { rupees } from '@/lib/site';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
+export const revalidate = 86400; // also refreshed at once when a review is added
 
 const picks: [slug: string, name: string, line: string, text: string, fact: string][] = [
   ['mogami-2524-instrument-cable', 'Mogami 2524', 'What studios ask us for', 'Low capacitance keeps a passive guitar clear, and a conductive layer keeps it quiet underfoot. Finished with black and gold Neutrik plugs.', '130 pF per metre'],
@@ -29,7 +32,8 @@ const range: Record<string, { image: string; line: string }> = {
   balanced: { image: 'mogami-2549-trs-to-xlr-cable', line: 'Interfaces, monitors and racks' },
 };
 
-export default function Home() {
+export default async function Home() {
+  const reviews = await publicReviews();
   return (
     <>
       <PlugFilm />
@@ -52,6 +56,8 @@ export default function Home() {
       <LengthPull />
 
       <BrandFilm />
+
+      {reviews.length > 0 && <div className="wrap pt-20 sm:pt-32"><Reviews reviews={reviews} title="What customers say" /></div>}
 
       <section className="wrap py-20 sm:py-32">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5"><h2 className="max-w-[14ch]">Now find yours</h2><Link href="/shop" className="link py-1 font-semibold">See all {products.length} cables</Link></div>
