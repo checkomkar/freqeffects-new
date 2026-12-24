@@ -1,0 +1,10 @@
+# not needed to build the site; business/ holds private cost prices
+/business
+/brand
+/amazon
+/archive
+/codetocareer
+/.agents
+/.claude
+/*.md
+/lib/*.test.ts

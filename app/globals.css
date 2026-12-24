@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-black: #000;
+  --color-graphite: #161616;
+  --color-mist: #efefef;
+  --color-red: #d3101a;
+  --color-signal: #ff3b40; /* red for lines and marks on black */
+  --color-blood: #8c0a11;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+}
+
+@layer base {
+  html { background: #fff; color: #000; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.55; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  h1 { font-stretch: 112%; font-weight: 500; font-size: clamp(2.45rem, 5.6vw, 5.5rem); line-height: .99; letter-spacing: -.04em; }
+  h2 { font-stretch: 110%; font-weight: 500; font-size: clamp(1.9rem, 3.7vw, 3.5rem); line-height: 1.04; letter-spacing: -.035em; }
+  h3 { font-stretch: 104%; font-weight: 600; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.015em; }
+  button, select, summary, [type='range'], [type='radio'] { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-red); outline-offset: 3px; }
+  p { text-wrap: pretty; }
+}
+
+@layer components {
+  .wrap { width: min(100% - 2.5rem, 84rem); margin-inline: auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.1rem; padding: .6rem 1.5rem; font-weight: 600; background: #000; color: #fff; border: 1.5px solid #000; border-radius: 99px; }
+  .btn:hover { background: var(--color-graphite); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-red { background: var(--color-red); color: #fff; border-color: var(--color-red); }
+  .btn-red:hover { background: #b00c15; border-color: #b00c15; }
+  .btn-white { background: #fff; color: #000; border-color: #fff; }
+  .btn-white:hover { background: #e4e4e4; border-color: #e4e4e4; }
+  .btn-line { background: transparent; color: inherit; border-color: currentColor; }
+  .btn-line:hover { background: rgb(128 128 128 / .18); }
+  .link { text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1.5px; text-decoration-color: var(--color-red); }
+  .link:hover { text-decoration-color: currentColor; }
+  .num { font-family: var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+  /* option pickers: real radio inputs, styled */
+  .opt { position: relative; display: inline-flex; }
+  .opt input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; }
+  .opt span { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .35rem .95rem; border: 1.5px solid rgb(0 0 0 / .35); border-radius: 3px; }
+  .opt input:hover + span { border-color: #000; }
+  .opt input:checked + span { background: #000; color: #fff; border-color: #000; }
+  .opt input:focus-visible + span { outline: 3px solid var(--color-red); outline-offset: 2px; }
+  .on-dark .opt span { border-color: rgb(255 255 255 / .4); }
+  .on-dark .opt input:hover + span { border-color: #fff; }
+  .on-dark .opt input:checked + span { background: #fff; color: #000; border-color: #fff; }
+
+  .field { display: block; }
+  .field input, .field textarea, .field select { width: 100%; min-height: 3rem; margin-top: .3rem; padding: .55rem .8rem; background: #fff; border: 1.5px solid rgb(0 0 0 / .4); border-radius: 3px; font: inherit; }
+  .field input:user-invalid { border-color: var(--color-red); }
+
+  input[type='range'] { appearance: none; width: 100%; height: 2.5rem; background: transparent; }
+  input[type='range']::-webkit-slider-runnable-track { height: 6px; background: currentColor; border-radius: 3px; }
+  input[type='range']::-moz-range-track { height: 6px; background: currentColor; border-radius: 3px; }
+  input[type='range']::-webkit-slider-thumb { appearance: none; width: 1.1rem; height: 2.2rem; margin-top: calc(3px - 1.1rem); background: var(--color-red); border-radius: 3px; border: 0; }
+  input[type='range']::-moz-range-thumb { width: 1.1rem; height: 2.2rem; background: var(--color-red); border-radius: 3px; border: 0; }
+
+  .prose { max-width: 68ch; }
+  .prose > * + * { margin-top: 1.1rem; }
+  .prose h2 { font-size: clamp(1.5rem, 2.2vw, 1.95rem); margin-top: 2.8rem; }
+  .prose ul { list-style: disc; padding-left: 1.2rem; }
+  .prose li + li { margin-top: .4rem; }
+  .prose a { text-decoration: underline; text-underline-offset: .2em; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: .7rem 1.25rem .7rem 0; border-bottom: 1px solid rgb(0 0 0 / .22); vertical-align: top; }
+  thead th { border-bottom: 2px solid #000; }
+
+  .faq details { border-bottom: 1px solid rgb(0 0 0 / .28); }
+  .faq summary { display: flex; justify-content: space-between; gap: 1.5rem; padding: 1.1rem 0; font-weight: 600; font-size: 1.125rem; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ''; flex: none; width: .65rem; height: .65rem; margin-top: .35rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+  .faq details[open] summary::after { transform: translateY(.3rem) rotate(225deg); }
+  .faq details p { padding-bottom: 1.3rem; max-width: 65ch; }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---------- landing page: scroll film and cable pull ---------- */
+.film { height: 640vh; background: #000; }
+.film-stage { position: sticky; top: 4rem; height: calc(100svh - 4rem); overflow: hidden; }
+.film-copy { position: absolute; left: max(1.25rem, 50% - 42rem); right: max(1.25rem, 50% - 42rem); will-change: opacity; }
+.film-hero { top: 50%; transform: translateY(-50%); pointer-events: none; }
+.film-hero a { pointer-events: auto; }
+.film-parts { top: clamp(1.5rem, 7vh, 4rem); }
+.film-low { bottom: clamp(1.5rem, 5vh, 3.5rem); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 3rem; }
+.film-label { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.film-label > div { position: absolute; left: 0; width: 13.5rem; padding-left: .85rem; border-left: 1.5px solid rgb(255 255 255 / .6); }
+.film-label.is-up > div { bottom: 1.4rem; padding-bottom: 2.6rem; }
+.film-label.is-down > div { top: 1.4rem; padding-top: 2.6rem; }
+.film-label.is-sleeve > div { width: 9rem; }
+.film-label.is-boot > div { top: clamp(3.5rem, 6.4vw, 7rem); }
+.pull { height: 380vh; }
+.pull .pull-stage { position: sticky; top: 4rem; height: calc(100svh - 4rem); }
+.pull-stage { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; overflow: hidden; }
+.pull-cable { flex: none; width: 200vw; --h: clamp(4.5rem, 11vw, 10rem); position: relative; height: var(--h); background: url('/film/plug-side.webp') left center / auto 100% no-repeat; will-change: transform; }
+.pull-cable::after { content: ''; position: absolute; inset: 0 0 0 calc(var(--h) * 8 - 2px); background: url('/film/cable-slice.webp') left center / auto 100% repeat-x; }
+
+.brand-film { position: relative; background: #000; color: #fff; }
+.brand-film video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100svh - 4rem); }
+.brand-film video { object-fit: contain; }
+.brand-film-sound { --in: clamp(1rem, 3vw, 2rem); position: absolute; top: var(--in); right: max(var(--in), 50% - (100svh - 4rem) * 8 / 9 + var(--in)); }
+
+@media (max-aspect-ratio: 4/5) {
+  .brand-film video { aspect-ratio: 9 / 16; }
+  .brand-film-sound { right: var(--in); }
+  .film { height: 560vh; }
+  .film-parts { top: 39%; right: auto; width: 7.5rem; }
+  .film-parts h2 { font-size: 1.35rem; line-height: 1.12; letter-spacing: -.03em; }
+  .film-low.is-joint { left: 0; right: 0; bottom: 0; padding: 5rem 1.25rem 1.75rem; background: linear-gradient(to top, var(--color-red) 72%, transparent); }
+  .film-hero { top: auto; bottom: 1.75rem; transform: none; }
+  .film-label > div, .film-label.is-sleeve > div { width: 9.5rem; font-size: .95rem; border-left: 0; padding: .5rem 0 0; border-top: 1.5px solid rgb(255 255 255 / .6); }
+  .film-label.is-up > div, .film-label.is-down > div { top: 0; bottom: auto; left: 1.6rem; padding: .4rem 0 0 1.8rem; }
+  .film-label.is-shell > div, .film-label.is-tip > div { left: auto; right: 2.2rem; padding: .4rem 1.8rem 0 0; }
+}

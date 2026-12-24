@@ -1,0 +1,15 @@
+node_modules
+.next
+.env
+.env.local
+*.tsbuildinfo
+brand/video/source
+brand/video/final
+.env*
+!.env.example
+.vercel
+__pycache__
+# a separate, unrelated site that happens to live in this folder
+codetocareer
+# supplier cost prices: private, keep your own backup
+/business
