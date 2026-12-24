@@ -10,7 +10,7 @@ import { ReviewForm } from './form';
 export const metadata: Metadata = { title: 'Your reviews', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 export const dynamic = 'force-dynamic';
 
-const ask = 'Hi! This is FreqEffects. You bought a cable from us a while ago, and we now have a website: freqeffects.com\n\nHow has the cable held up? If you can, reply with a line or two and a rating out of 5. Honest answers only.\n\nMay we put your reply on the website with your name and city?';
+const ask = 'Hi! This is FreqEffects. You bought a cable from us a while ago, and we now have a website: freqeffects.com\n\nHow has the cable held up? If you can, reply with a line or two and a rating out of 5. Honest answers only. A photo of you or the cable would be lovely too.\n\nMay we put your reply on the website with your name, city and photo?';
 
 export default async function Reviews() {
   if (!hasOrders() || !(await isOwner())) redirect('/orders');

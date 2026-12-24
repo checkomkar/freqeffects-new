@@ -17,6 +17,8 @@ function One({ r, big, onProduct }: { r: Review; big?: boolean; onProduct?: bool
   const p = !onProduct && r.product ? productBySlug(r.product) : null;
   return (
     <figure className={big ? '' : 'mb-10 break-inside-avoid border-t border-black/30 pt-5'}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {r.photo && <img src={`/photos/${r.photo}`} alt={`Photo sent by ${r.name}`} width={r.width!} height={r.height!} loading="lazy" decoding="async" className={`mb-5 h-auto w-auto max-w-full bg-mist object-cover ${big ? 'max-h-[30rem]' : 'max-h-96'}`} />}
       {r.stars && <Stars n={r.stars} />}
       <blockquote className={`whitespace-pre-line [overflow-wrap:anywhere] ${big ? 'max-w-[24ch] font-display text-[clamp(1.6rem,2.9vw,2.6rem)] font-medium leading-[1.12] tracking-[-.03em]' : 'max-w-[62ch] text-lg'}`}>{r.words}</blockquote>
       <figcaption className="mt-4 text-[.95rem] text-black/70 [overflow-wrap:anywhere]">

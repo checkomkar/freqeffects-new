@@ -24,7 +24,7 @@ export const policies: Record<string, { title: string; intro: string; sections: 
     ['Tracking and sign-in checks', 'To stop people guessing order numbers, we keep a scrambled form of the internet address used on the tracking page. It is used for 15 minutes and cleared out regularly.'],
     ['Your device', 'Your cart is stored in your own browser. So are your delivery details, if you leave “Remember my details” ticked at checkout. Untick it to delete them. This site does not use advertising cookies.'],
     ...(site.gaId ? [['Visitor statistics', 'If you allow it, Google Analytics sets cookies and tells us which pages are visited, which cables are added to a cart or bought, and which site or assistant sent you here. We do not send it your name, phone number, email or address. If you say no, it is not loaded.'] as [string, string]] : []),
-    ['Reviews', 'We show a customer’s words, name and city only after they agree. Ask us and we take a review down.'],
+    ['Reviews', 'We show a customer’s words, name, city or photo only after they agree. Ask us and we take a review or photo down.'],
     ['Your choices', 'Contact us to see, correct or delete your details. We keep records of sales for as long as tax law requires.'],
   ] },
   terms: { title: 'Terms of sale', intro: 'These terms apply to every order placed on this site.', sections: [

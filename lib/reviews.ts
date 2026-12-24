@@ -1,5 +1,5 @@
-export type Review = { id: number; name: string; city: string; product: string; source: string; stars: number | null; words: string; said_on: string };
-export type ReviewInput = Omit<Review, 'id'>;
+export type Review = { id: number; name: string; city: string; product: string; source: string; stars: number | null; words: string; said_on: string; photo: string | null; width: number | null; height: number | null };
+export type ReviewInput = Omit<Review, 'id' | 'photo' | 'width' | 'height'>;
 
 export const sources = ['WhatsApp', 'Email', 'Facebook', 'Instagram', 'Amazon', 'Google', 'Phone or in person'];
 export const LEAD = 180; // a review up to this many letters can be set in large type
