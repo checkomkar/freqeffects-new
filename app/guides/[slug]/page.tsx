@@ -10,7 +10,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => guides.map((g) => ({ slug: g.slug }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = guideBySlug((await params).slug);
-  return g ? { title: g.title, description: g.description, alternates: { canonical: `/guides/${g.slug}` }, openGraph: { type: 'article', publishedTime: g.date, images: ['/og.jpg'] } } : {};
+  return g ? { title: g.title, description: g.description, alternates: { canonical: `/guides/${g.slug}` }, openGraph: { type: 'article', publishedTime: g.date, images: [{ url: g.image, width: 1600, height: 1200 }] } } : {};
 }
 
 export default async function GuidePage({ params }: Props) {
@@ -36,7 +36,7 @@ export default async function GuidePage({ params }: Props) {
         <p className="mt-10 text-black/75">Last updated <time dateTime={g.date}>{new Date(g.date).toLocaleDateString('en-IN', { dateStyle: 'long', timeZone: 'UTC' })}</time></p>
       </article>
       <div className="mt-16"><Faq items={g.faqs} /></div>
-      <JsonLd data={{ '@type': 'Article', headline: g.title, description: g.description, datePublished: g.date, dateModified: g.date, image: `${site.url}/og.jpg`, mainEntityOfPage: `${site.url}/guides/${g.slug}`, author: { '@id': `${site.url}/#store`, '@type': 'Organization', name: site.name }, publisher: { '@id': `${site.url}/#store` } }} />
+      <JsonLd data={{ '@type': 'Article', headline: g.title, description: g.description, datePublished: g.date, dateModified: g.date, image: site.url + g.image, mainEntityOfPage: `${site.url}/guides/${g.slug}`, author: { '@id': `${site.url}/#store`, '@type': 'Organization', name: site.name }, publisher: { '@id': `${site.url}/#store` } }} />
     </div>
   );
 }

@@ -21,7 +21,8 @@ export const policies: Record<string, { title: string; intro: string; sections: 
   privacy: { title: 'Privacy', intro: 'We collect only what we need to make and deliver your order.', sections: [
     ['What we collect', 'Your name, phone number, email, delivery address and what you ordered.'],
     ['Who sees it', 'Razorpay processes payments and stores your order details for us. Our courier receives your name, phone number and address. We do not sell your details to anyone.'],
-    ['Your device', 'Your cart is stored in your own browser. This site does not use advertising or tracking cookies.'],
+    ['Your device', 'Your cart is stored in your own browser. So are your delivery details, if you leave “Remember my details” ticked at checkout. Untick it to delete them. This site does not use advertising cookies.'],
+    ...(site.gaId ? [['Visitor statistics', 'If you allow it, Google Analytics sets cookies and tells us which pages are visited, which cables are added to a cart or bought, and which site or assistant sent you here. We do not send it your name, phone number, email or address. If you say no, it is not loaded.'] as [string, string]] : []),
     ['Your choices', 'Contact us to see, correct or delete your details. We keep records of sales for as long as tax law requires.'],
   ] },
   terms: { title: 'Terms of sale', intro: 'These terms apply to every order placed on this site.', sections: [

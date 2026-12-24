@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
-import { finishesFor, kinds, packs, priceOf, products, viewsOf, type Config, type Kind } from './catalog.ts';
+import { cablesFor, endsFor, finishesFor, kinds, packs, partnersOf, plugLabels, priceOf, products, viewsOf, type Config, type Ends, type Kind, type Plug } from './catalog.ts';
 import { resonance, response } from './tone.ts';
 
 const ok: Config = { kind: 'instrument', cable: 'spectra', length: 3, ends: 'ss', finish: 'nickel', sleeve: 'red', pack: 1 };
@@ -28,18 +28,34 @@ test('listed prices are exact', () => {
   assert.ok(priceOf({ ...ok, finish: 'black' })! > priceOf(ok)!);
 });
 test('every plug choice on a product page has its own existing picture', () => {
+  const shop: Partial<Record<Kind, Ends[]>> = { instrument: ['rr', 'sr', 'ss'], patch: ['rr', 'sr', 'ss'], microphone: ['xx'] };
   for (const p of products) {
     const views = viewsOf(p);
-    if (p.config.kind !== 'balanced' && p.config.ends !== 'ff') assert.deepEqual(views.map((v) => v.ends).sort(), kinds[p.config.kind].ends.filter((e) => e !== 'ff').sort(), p.slug);
+    if (p.config.kind !== 'balanced' && p.config.ends !== 'ff') assert.deepEqual(views.map((v) => v.ends).sort(), shop[p.config.kind], p.slug);
     for (const v of views) assert.ok(existsSync(`public${v.image}`), v.image);
   }
 });
-test('flat plugs are sold in nickel only, on patch cables only', () => {
+test('flat plugs are sold in nickel only, and only on cables they fit', () => {
   const flat: Config = { ...ok, kind: 'patch', length: 0.2, ends: 'ff' };
   assert.deepEqual(finishesFor('ff'), ['nickel']);
   assert.equal(priceOf(flat), 490);
   assert.equal(priceOf({ ...flat, finish: 'black' }), null);
-  assert.equal(priceOf({ ...ok, ends: 'ff' }), null);
+  assert.ok(priceOf({ ...ok, ends: 'sf' }));
+  assert.equal(priceOf({ ...ok, cable: 'mogami-2524', ends: 'sf' }), null);
+});
+test('every pair of plugs the builder offers can be bought, in every cable and across its whole length range', () => {
+  for (const a of Object.keys(plugLabels) as Plug[]) {
+    assert.ok(partnersOf(a).length > 0, a);
+    for (const b of partnersOf(a)) {
+      const ends = endsFor(a, b)!;
+      assert.equal(ends, endsFor(b, a));
+      assert.ok(cablesFor(ends).length > 0, ends);
+      for (const f of finishesFor(ends)) assert.ok(existsSync(`public/images/plugs/${a}-${f}.jpg`), `${a} ${f}`);
+      for (const s of cablesFor(ends)) for (let cm = Math.round(s.min * 100); cm <= s.max * 100; cm++) for (const finish of finishesFor(ends))
+        assert.ok(s.variants.some((v) => priceOf({ ...ok, ...v, ends, finish, length: cm / 100 })), `${ends} ${s.name} ${cm} cm`);
+    }
+  }
+  assert.equal(endsFor('straight', 'xlrMale'), null);
 });
 test('tampered orders are refused', () => {
   for (const bad of [{ length: -5 }, { length: NaN }, { length: '3' }, { length: 999 }, { cable: 'constructor' }, { kind: '__proto__' }, { ends: 'xx' }, { pack: 0 }, { pack: 0.1 }, { finish: 'gold' }, { sleeve: 'toString' }])

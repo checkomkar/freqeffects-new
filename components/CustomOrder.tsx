@@ -1,4 +1,5 @@
 'use client';
+import { track } from '@/lib/analytics';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
@@ -15,7 +16,8 @@ export function CustomOrder({ whatsapp, email }: { whatsapp: string; email: stri
       const onHero = scrollY < innerHeight * 0.2 && innerWidth > innerHeight * 0.8;
       const pull = document.querySelector('.pull')?.getBoundingClientRect();
       const inFilm = !!film && film.bottom > innerHeight * 0.9 && !onHero;
-      setCovered(inFilm || (!!pull && pull.top < innerHeight * 0.3 && pull.bottom > innerHeight * 0.9));
+      const priceBar = path === '/build' && innerWidth < 1024; // the builder keeps its price at the bottom of small screens
+      setCovered(priceBar || inFilm || (!!pull && pull.top < innerHeight * 0.3 && pull.bottom > innerHeight * 0.9));
     };
     check();
     addEventListener('scroll', check, { passive: true });
@@ -35,6 +37,7 @@ export function CustomOrder({ whatsapp, email }: { whatsapp: string; email: stri
       get('length') && `Length: ${get('length')}`, get('quantity') && `Quantity: ${get('quantity')}`,
       path.startsWith('/products/') && `I was looking at: ${location.origin}${path}`,
     ].filter(Boolean).join('\n');
+    track('generate_lead', { method: via });
     if (via === 'whatsapp') window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     else location.href = `mailto:${email}?subject=${encodeURIComponent('Custom cable order')}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`;
   }

@@ -1,5 +1,6 @@
 'use client';
 import { useSyncExternalStore } from 'react';
+import { cartEvent } from './analytics';
 import { keyOf, priceOf, type Config } from './catalog';
 
 export type Line = { config: Config; qty: number };
@@ -31,6 +32,7 @@ function subscribe(fn: () => void) {
 
 export const useCart = () => useSyncExternalStore(subscribe, read, () => EMPTY);
 export function addToCart(config: Config, qty = 1) {
+  cartEvent('add_to_cart', [{ config, qty }]);
   const k = keyOf(config);
   const hit = read().some((l) => keyOf(l.config) === k);
   write(hit ? read().map((l) => (keyOf(l.config) === k ? { ...l, qty: Math.min(20, l.qty + qty) } : l)) : [...read(), { config, qty }]);

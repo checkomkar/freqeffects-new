@@ -1,4 +1,4 @@
-import { lengthLabel, sleeves, type Config } from '@/lib/catalog';
+import { lengthLabel, plugsOf, sleeves, type Config, type Plug as PlugName } from '@/lib/catalog';
 
 const JACKET: Record<string, string> = { 'klotz-my206': '#b3141c' };
 
@@ -32,10 +32,12 @@ function Plug({ type, body, metal, sleeve }: { type: 'jack' | 'trs' | 'angle' | 
   );
 }
 
-export function CablePreview({ config: c }: { config: Config }) {
+const SHAPE = { straight: 'jack', angle: 'angle', flat: 'flat', trs: 'trs', xlrFemale: 'xlrf', xlrMale: 'xlrm' } as const;
+
+export function CablePreview({ config: c, plugs = plugsOf[c.ends] }: { config: Config; plugs?: [PlugName, PlugName] }) {
   const body = c.finish === 'black' ? '#1b1b1b' : '#bdbdbd';
   const metal = c.finish === 'black' ? '#dba94a' : '#dedede';
-  const [a, b] = ({ ss: ['jack', 'jack'], sr: ['jack', 'angle'], rr: ['angle', 'angle'], xx: ['xlrf', 'xlrm'], tt: ['trs', 'trs'], tx: ['trs', 'xlrm'], ff: ['flat', 'flat'] } as const)[c.ends];
+  const [a, b] = plugs.map((p) => SHAPE[p]);
   const jacket = JACKET[c.cable] ?? '#1b1b1b';
   const loops = c.length <= 1 ? 0 : c.length <= 3 ? 2 : c.length <= 6 ? 3 : 4;
   const wire = loops === 0

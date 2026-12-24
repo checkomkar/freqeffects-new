@@ -1,7 +1,8 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { cartEvent } from '@/lib/analytics';
 import { addToCart } from '@/lib/cart';
 import { endLabels, kinds, lengthLabel, packLabel, packs, priceOf, viewsOf, type Product } from '@/lib/catalog';
 import { rupees } from '@/lib/site';
@@ -10,6 +11,7 @@ import { Options } from './OptionPickers';
 /** The picture and the options together, so the picture always shows the plugs that are selected. */
 export function BuyBox({ product: p, intro, after }: { product: Product; intro: ReactNode; after: ReactNode }) {
   const [c, setC] = useState(p.config);
+  useEffect(() => cartEvent('view_item', [{ config: p.config, qty: 1 }]), [p]);
   const [added, setAdded] = useState(false);
   const set = (patch: Partial<typeof c>) => { setC({ ...c, ...patch }); setAdded(false); };
   const k = kinds[c.kind], views = viewsOf(p), ends = k.ends.filter((e) => views.some((v) => v.ends === e));

@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/JsonLd';
 
-export const metadata: Metadata = { title: 'About', description: 'FreqEffects is a small Indian workshop that solders audio cables by hand with Neutrik connectors.', alternates: { canonical: '/about' } };
+export const metadata: Metadata = { title: 'About our handmade cable workshop', description: 'FreqEffects is a small Indian workshop. We cut, solder and test guitar, patch, XLR and studio cables by hand, to the length you ask for.', alternates: { canonical: '/about' } };
 export default function About() {
   return (
     <div className="wrap pb-20">

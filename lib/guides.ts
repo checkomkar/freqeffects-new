@@ -1,14 +1,15 @@
+import type { Kind } from './catalog';
 import { resonance, toneCables } from './tone';
 
 export type Block = { h?: string; p?: string; ul?: string[]; table?: { head: string[]; rows: string[][] }; link?: [string, string] };
-export type Guide = { slug: string; title: string; description: string; answer: string; date: string; blocks: Block[]; faqs: [string, string][] };
+export type Guide = { slug: string; title: string; description: string; answer: string; date: string; image: string; blocks: Block[]; faqs: [string, string][] };
 
 const khz = (pf: number, m: number) => `${(resonance(pf, m).peak / 1000).toFixed(1)} kHz`;
 const date = '2026-12-24';
 
 export const guides: Guide[] = [
   {
-    slug: 'guitar-cable-length-and-tone', date, title: 'How long should a guitar cable be?',
+    slug: 'guitar-cable-length-and-tone', date, image: '/images/cables/mogami-2524-instrument-cable.jpg', title: 'How long should a guitar cable be?',
     description: 'How cable length changes the tone of a passive guitar, with treble peak figures from 1 to 10 metres for Mogami and Klotz cable.',
     answer: 'Use 3 metres at home and 5 to 6 metres for rehearsal and small stages. With passive pickups, stay under about 6 metres before your first buffered pedal, because longer cable audibly reduces treble.',
     blocks: [
@@ -23,7 +24,7 @@ export const guides: Guide[] = [
     faqs: [['Is a 10 metre guitar cable too long?', 'For a passive guitar straight into an amp, 10 metres noticeably reduces treble. After a buffered pedal or with active pickups it is fine.'], ['Does a shorter cable always sound better?', 'It sounds brighter, which is not always better. Some players use long or higher-capacitance cable on purpose to soften a bright guitar.']],
   },
   {
-    slug: 'mogami-vs-klotz-vs-belden-vs-spectra', date, title: 'Mogami, Klotz, Belden or Spectra?',
+    slug: 'mogami-vs-klotz-vs-belden-vs-spectra', date, image: '/images/cables/klotz-ac110-instrument-cable.jpg', title: 'Mogami, Klotz, Belden or Spectra?',
     description: 'A plain comparison of four cable brands for guitar, microphones and studio wiring in India, from the people who solder them.',
     answer: 'Choose Mogami for studio work and star quad microphone cable, Klotz for the lowest capacitance and flexible stage cable, Belden for a heavy, hard-wearing feel, and Spectra for the best price. With the same connectors and good soldering, all four are reliable.',
     blocks: [
@@ -37,7 +38,7 @@ export const guides: Guide[] = [
     faqs: [['Is Mogami worth the extra money?', 'For recording and a quiet, well-shielded cable, yes. If low capacitance is all you want, Klotz AC110 is lower and costs less. For buffered pedalboards and short runs, the cheaper cables do the same job.']],
   },
   {
-    slug: 'ts-trs-xlr-difference', date, title: 'TS, TRS and XLR: which one do you need?',
+    slug: 'ts-trs-xlr-difference', date, image: '/images/cables/mogami-2549-trs-to-xlr-cable.jpg', title: 'TS, TRS and XLR: which one do you need?',
     description: 'How to tell TS, TRS and XLR cables apart, what balanced means, and which cable connects a guitar, microphone, interface or monitor.',
     answer: 'Guitars and pedals use TS cables. Microphones use XLR cables. Audio interfaces to studio monitors use balanced TRS or TRS to XLR cables. Count the black rings on a jack plug: one ring is TS, two rings is TRS.',
     blocks: [
@@ -50,7 +51,7 @@ export const guides: Guide[] = [
     faqs: [['How can I tell TS from TRS?', 'Look at the metal plug. One black ring means TS, with two contacts. Two black rings means TRS, with three contacts.'], ['Are TRS cables stereo or balanced?', 'They can be either. The same cable carries balanced mono between studio gear or unbalanced stereo to headphones.']],
   },
   {
-    slug: 'pedalboard-patch-cable-guide', date, title: 'How to choose patch cables for a pedalboard',
+    slug: 'pedalboard-patch-cable-guide', date, image: '/images/cables/mogami-2319-patch-cables.jpg', title: 'How to choose patch cables for a pedalboard',
     description: 'Work out how many patch cables you need, which lengths, and which plugs, before you order for your pedalboard.',
     answer: 'You need one fewer patch cable than you have pedals. Order 15 cm cables for neighbouring pedals, 30 cm between rows and 45 to 60 cm to cross the board. Flat-back plugs save the most space.',
     blocks: [
@@ -64,3 +65,5 @@ export const guides: Guide[] = [
   },
 ];
 export const guideBySlug = (s: string) => guides.find((g) => g.slug === s);
+const guideOf: Record<Kind, string> = { instrument: 'guitar-cable-length-and-tone', patch: 'pedalboard-patch-cable-guide', microphone: 'ts-trs-xlr-difference', balanced: 'ts-trs-xlr-difference' };
+export const guideFor = (kind: Kind) => guideBySlug(guideOf[kind])!;

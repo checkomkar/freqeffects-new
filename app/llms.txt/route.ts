@@ -1,4 +1,5 @@
 import { categories, products, productPrice, lengthLabel, packLabel } from '@/lib/catalog';
+import { policies } from '@/lib/policies';
 import { guides } from '@/lib/guides';
 import { rupees, site } from '@/lib/site';
 
@@ -21,8 +22,16 @@ ${categories.map((c) => `- [${c.title}](${u}/cables/${c.slug}): ${c.answer}`).jo
 ## Guides
 ${guides.map((g) => `- [${g.title}](${u}/guides/${g.slug}): ${g.answer}`).join('\n')}
 
+## Buying
+- Orders are paid online by UPI, card or netbanking at ${u}/cart. Delivery is within India only.
+${['shipping', 'returns', 'warranty'].map((s) => `- [${policies[s].title}](${u}/policies/${s}): ${policies[s].intro} ${policies[s].sections[0][1]}`).join('\n')}
+- [Contact](${u}/contact): custom cables, bulk orders and repairs.
+
+## Common questions
+${categories.flatMap((c) => c.faqs).map(([q, a]) => `- ${q} ${a}`).join('\n')}
+
 ## Tools
-- [Custom cable builder](${u}/build): choose cable, connectors, exact length and colour, with live pricing.
+- [Custom cable builder](${u}/build): choose the connector on each end, the cable, the exact length and the colour, with live pricing.
 - [Cable tone tool](${u}/#tone): hear how cable length and capacitance change a passive guitar.
 `;
   return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

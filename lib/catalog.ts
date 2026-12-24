@@ -1,5 +1,5 @@
 export type Kind = 'instrument' | 'patch' | 'microphone' | 'balanced';
-export type Ends = 'ss' | 'sr' | 'rr' | 'xx' | 'tt' | 'tx' | 'ff';
+export type Ends = 'ss' | 'sr' | 'rr' | 'xx' | 'tt' | 'tx' | 'ff' | 'sf' | 'rf' | 'yt';
 export type Finish = 'black' | 'nickel';
 export type Sleeve = 'black' | 'red' | 'blue' | 'white';
 
@@ -7,8 +7,9 @@ export type Sleeve = 'black' | 'red' | 'blue' | 'white';
 export type Config = { kind: Kind; cable: string; length: number; ends: Ends; finish: Finish; sleeve: Sleeve; pack: number };
 
 /** Selling prices in rupees: a build charge, plus cable by the metre, plus the two connectors below. */
-type CableSpec = { name: string; make: number; perMetre: number };
-type Plug = 'straight' | 'angle' | 'flat' | 'trs' | 'xlrFemale' | 'xlrMale';
+/** `not` lists plugs we do not fit to this cable. */
+type CableSpec = { name: string; make: number; perMetre: number; not?: Plug[] };
+export type Plug = 'straight' | 'angle' | 'flat' | 'trs' | 'xlrFemale' | 'xlrMale';
 /** Black shells with gold contacts cost far more than nickel ones. `npm run margins` checks these against what the parts cost. */
 export const plugPrices: Record<Finish, Record<Plug, number>> = {
   black: { straight: 1150, angle: 1230, flat: 180, trs: 1400, xlrFemale: 1400, xlrMale: 1200 },
@@ -17,39 +18,40 @@ export const plugPrices: Record<Finish, Record<Plug, number>> = {
 export const plugsOf: Record<Ends, [Plug, Plug]> = {
   ss: ['straight', 'straight'], sr: ['straight', 'angle'], rr: ['angle', 'angle'],
   xx: ['xlrFemale', 'xlrMale'], tt: ['trs', 'trs'], tx: ['trs', 'xlrMale'], ff: ['flat', 'flat'],
+  sf: ['straight', 'flat'], rf: ['angle', 'flat'], yt: ['xlrFemale', 'trs'],
 };
 
 /** Flat plugs only come in bright metal. */
-export const finishesFor = (ends: Ends): Finish[] => (ends === 'ff' ? ['nickel'] : ['black', 'nickel']);
+export const finishesFor = (ends: Ends): Finish[] => (plugsOf[ends].includes('flat') ? ['nickel'] : ['black', 'nickel']);
 
 export const kinds: Record<Kind, { label: string; slug: string; ends: Ends[]; lengths: number[]; max: number; min: number; cables: Record<string, CableSpec> }> = {
   instrument: {
-    label: 'Guitar and instrument', slug: 'guitar-cables', ends: ['ss', 'sr', 'rr'], lengths: [1, 3, 5, 6, 10], min: 0.5, max: 10,
+    label: 'Guitar and instrument', slug: 'guitar-cables', ends: ['ss', 'sr', 'rr', 'sf', 'rf', 'ff'], lengths: [1, 3, 5, 6, 10], min: 0.5, max: 10,
     cables: {
-      'mogami-2524': { name: 'Mogami 2524', make: 800, perMetre: 600 },
-      'klotz-ac110': { name: 'Klotz AC110', make: 500, perMetre: 340 },
-      belden: { name: 'Belden', make: 500, perMetre: 340 },
+      'mogami-2524': { name: 'Mogami 2524', make: 800, perMetre: 600, not: ['flat'] },
+      'klotz-ac110': { name: 'Klotz AC110', make: 500, perMetre: 340, not: ['flat'] },
+      belden: { name: 'Belden', make: 500, perMetre: 340, not: ['flat'] },
       spectra: { name: 'Spectra', make: 160, perMetre: 110 },
     },
   },
   patch: {
-    label: 'Pedal patch', slug: 'patch-cables', ends: ['rr', 'ff', 'sr', 'ss'], lengths: [0.15, 0.2, 0.3, 0.45, 0.6, 1], min: 0.1, max: 1,
+    label: 'Pedal patch', slug: 'patch-cables', ends: ['rr', 'ff', 'sr', 'ss', 'sf', 'rf'], lengths: [0.15, 0.2, 0.3, 0.45, 0.6, 1], min: 0.1, max: 1,
     cables: {
       'mogami-2319': { name: 'Mogami 2319', make: 350, perMetre: 500 },
       spectra: { name: 'Spectra', make: 100, perMetre: 110 },
     },
   },
   microphone: {
-    label: 'XLR microphone', slug: 'xlr-cables', ends: ['xx'], lengths: [1, 3, 5, 10], min: 0.5, max: 20,
+    label: 'XLR microphone', slug: 'xlr-cables', ends: ['xx', 'yt', 'tx', 'tt'], lengths: [1, 3, 5, 10], min: 0.5, max: 20,
     cables: {
       'mogami-2534': { name: 'Mogami 2534', make: 500, perMetre: 740 },
       'klotz-my206': { name: 'Klotz MY206', make: 500, perMetre: 300 },
-      'belden-8412': { name: 'Belden 8412', make: 500, perMetre: 800 },
+      'belden-8412': { name: 'Belden 8412', make: 500, perMetre: 800, not: ['trs'] },
       spectra: { name: 'Spectra', make: 150, perMetre: 130 },
     },
   },
   balanced: {
-    label: 'Balanced studio', slug: 'balanced-cables', ends: ['tt', 'tx'], lengths: [1, 1.5, 3, 5], min: 0.3, max: 10,
+    label: 'Balanced studio', slug: 'balanced-cables', ends: ['tt', 'tx', 'yt', 'xx'], lengths: [1, 1.5, 3, 5], min: 0.3, max: 10,
     cables: {
       'mogami-2549': { name: 'Mogami 2549', make: 500, perMetre: 680 },
     },
@@ -59,6 +61,7 @@ export const kinds: Record<Kind, { label: string; slug: string; ends: Ends[]; le
 export const endLabels: Record<Ends, string> = {
   ss: 'Straight to straight', sr: 'Straight to right angle', rr: 'Right angle both ends',
   xx: 'XLR female to XLR male', tt: 'TRS jack to TRS jack', tx: 'TRS jack to XLR male', ff: 'Flat back both ends',
+  sf: 'Straight to flat back', rf: 'Right angle to flat back', yt: 'XLR female to TRS jack',
 };
 export const sleeves: Record<Sleeve, string> = { black: '#2a2a2a', red: '#d3101a', blue: '#2b5fb3', white: '#f2f2f0' };
 export const packs: Record<Kind, number[]> = { instrument: [1, 2], patch: [1, 3, 5], microphone: [1, 2], balanced: [1, 2] };
@@ -70,6 +73,7 @@ export function priceOf(c: Config): number | null {
   const k = Object.hasOwn(kinds, c?.kind) ? kinds[c.kind] : null;
   const spec = k && Object.hasOwn(k.cables, c.cable) ? k.cables[c.cable] : null;
   if (!k || !spec || !k.ends.includes(c.ends) || !packs[c.kind].includes(c.pack)) return null;
+  if (plugsOf[c.ends].some((p) => spec.not?.includes(p))) return null;
   if (typeof c.length !== 'number' || !(c.length >= k.min && c.length <= k.max)) return null;
   if (!finishesFor(c.ends).includes(c.finish) || !Object.hasOwn(sleeves, c.sleeve)) return null;
   const [a, b] = plugsOf[c.ends], plug = plugPrices[c.finish];
@@ -81,7 +85,24 @@ export function priceOf(c: Config): number | null {
 export function describe(c: Config) {
   return [lengthLabel(c.length), endLabels[c.ends], `${c.finish} connectors`, `${c.sleeve} sleeve`, packLabel(c.pack).toLowerCase()].join(', ');
 }
-export const nameOf = (c: Config) => `${kinds[c.kind].cables[c.cable].name} ${{ instrument: 'instrument cable', patch: 'patch cable', microphone: 'XLR cable', balanced: 'balanced cable' }[c.kind]}`;
+export const nameOf = (c: Config) => `${kinds[c.kind].cables[c.cable].name} ${{ instrument: 'instrument cable', patch: 'patch cable', microphone: c.ends === 'xx' ? 'XLR cable' : 'balanced cable', balanced: 'balanced cable' }[c.kind]}`;
+
+/** Custom builder: the buyer picks a plug for each end, and these work out the rest. */
+export const plugLabels: Record<Plug, string> = { straight: 'Straight jack', angle: 'Right-angle jack', flat: 'Flat-back jack', trs: 'TRS jack', xlrFemale: 'XLR female', xlrMale: 'XLR male' };
+/** The pair code for two plugs in either order, or null when we do not join them. */
+export const endsFor = (a: Plug, b: Plug) => (Object.keys(plugsOf) as Ends[]).find((e) => { const [x, y] = plugsOf[e]; return (x === a && y === b) || (x === b && y === a); }) ?? null;
+export const partnersOf = (a: Plug) => (Object.keys(plugLabels) as Plug[]).filter((b) => endsFor(a, b));
+/** One choice per cable name. Spectra, for example, is a patch cable up to 1 metre and an instrument cable above it. */
+export function cablesFor(ends: Ends) {
+  const found: { name: string; min: number; max: number; variants: { kind: Kind; cable: string }[] }[] = [];
+  for (const kind of ['patch', 'instrument', 'microphone', 'balanced'] as Kind[]) for (const [cable, s] of Object.entries(kinds[kind].cables)) {
+    const { min, max } = kinds[kind];
+    if (!kinds[kind].ends.includes(ends) || plugsOf[ends].some((p) => s.not?.includes(p))) continue;
+    const same = found.find((f) => f.name === s.name);
+    if (same) { same.min = Math.min(same.min, min); same.max = Math.max(same.max, max); same.variants.push({ kind, cable }); } else found.push({ name: s.name, min, max, variants: [{ kind, cable }] });
+  }
+  return found;
+}
 /** Fixed key order, so equal configurations always give the same cart line. */
 export const keyOf = (c: Config) => [c.kind, c.cable, c.length, c.ends, c.finish, c.sleeve, c.pack].join('|');
 
@@ -263,21 +284,21 @@ export const categories: { kind: Kind; slug: string; title: string; metaTitle: s
     faqs: [['Which guitar cable should I buy?', 'If you play a passive guitar straight into an amp, choose Mogami 2524, or Klotz AC110 for runs over 6 metres. If your first pedal is buffered or your guitar is active, cable type matters less and Spectra is good value.'], ['Do expensive guitar cables sound better?', 'Only in ways you can measure. Capacitance changes the treble of passive guitars, and shielding changes noise. Beyond that you are paying for reliable connectors and careful soldering.'], ['What is the maximum length for a guitar cable?', 'Keep a passive guitar under about 6 metres before the first buffer. With active pickups or a buffered pedal up front you can run 10 metres or more.']],
   },
   {
-    kind: 'patch', slug: 'patch-cables', title: 'Pedalboard patch cables', metaTitle: 'Pedalboard patch cables in India, flat-back or Neutrik plugs',
+    kind: 'patch', slug: 'patch-cables', title: 'Pedalboard patch cables', metaTitle: 'Patch cables in India, flat-back or Neutrik',
     intro: 'Short, soldered links between pedals. Choose flat-back plugs for the tightest fit or Neutrik right-angle plugs, in any length from 10 cm to 1 metre.',
     answer: 'Use 15 cm patch cables between neighbouring pedals, 30 cm between rows and 45 to 60 cm to cross the board. A board with six pedals normally needs five patch cables. Flat-back plugs let pedals sit closest together.',
     faqs: [['Should I choose flat-back or right-angle plugs?', 'Choose flat-back (pancake) plugs when space is tight, because the body lies against the pedal. Choose Neutrik right-angle plugs when you have a little more room and want a bigger body to grip.'], ['How many patch cables do I need?', 'One fewer than the number of pedals in a simple chain. Six pedals need five patch cables, plus your two long cables for the guitar and the amp.'], ['Why did my pedalboard stop working?', 'Patch cables are the most common cause. Bypass pedals one at a time, and swap each patch cable with one you know works until the sound returns.']],
   },
   {
-    kind: 'microphone', slug: 'xlr-cables', title: 'XLR microphone cables', metaTitle: 'XLR microphone cables in India, Neutrik terminated',
+    kind: 'microphone', slug: 'xlr-cables', title: 'XLR microphone cables', metaTitle: 'XLR microphone cables in India',
     intro: 'Balanced cables with a female XLR at the microphone end and a male XLR at the desk. Two-conductor or star quad.',
     answer: 'Any well-made XLR cable suits most microphones. Choose star quad cable, such as Mogami 2534, when there is hum from lighting, power supplies or long parallel runs beside mains cable.',
     faqs: [['What is star quad cable?', 'Microphone cable with four conductors wired as two twisted pairs. Interference reaches both sides of the signal equally, so the balanced input cancels more of it.'], ['Does XLR cable length affect sound?', 'Not at normal lengths. Microphones have low output impedance, so runs of 30 metres or more are routine on stage.']],
   },
   {
-    kind: 'balanced', slug: 'balanced-cables', title: 'Balanced studio cables', metaTitle: 'Balanced TRS and TRS to XLR studio cables in India',
+    kind: 'balanced', slug: 'balanced-cables', title: 'Balanced studio cables', metaTitle: 'Balanced TRS and XLR studio cables in India',
     intro: 'TRS and TRS to XLR cables for interfaces, monitors and outboard gear. Sold singly or as matched pairs.',
     answer: 'To connect an audio interface to studio monitors, use two TRS to TRS cables if the monitors have jack inputs, or two TRS to XLR male cables if they only have XLR inputs.',
-    faqs: [['What is the difference between TS and TRS?', 'A TS plug has one black ring and carries an unbalanced signal, as from a guitar. A TRS plug has two rings and carries a balanced mono signal or unbalanced stereo.'], ['Can I use a TRS cable for guitar?', 'It usually works, but use a TS cable. Some pedals and amps use the ring contact for other jobs, such as switching on a battery or stereo input.']],
+    faqs: [['What is the difference between TS and TRS?', 'A TS plug has one black ring and carries an unbalanced signal, as from a guitar. A TRS plug has two rings and carries a balanced mono signal or unbalanced stereo.'], ['Can I use a TRS cable for guitar?', 'It usually works, but use a TS cable. Some pedals and amps use the ring contact for other jobs, such as switching on a battery or stereo input.'], ['Can I get an XLR female to TRS cable?', 'Yes. Open the cable builder, choose XLR female for one end and TRS for the other, then pick the cable and length. It carries a balanced signal, for example from a preamp or mixer output to a TRS line input.']],
   },
 ];

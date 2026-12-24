@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Breadcrumbs } from '@/components/JsonLd';
 import { site } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Contact', description: 'Ask FreqEffects about a cable, a custom length, an order or a repair.', alternates: { canonical: '/contact' } };
+export const metadata: Metadata = { title: 'Contact us about a cable or order', description: 'Message FreqEffects on WhatsApp or by email about a custom cable, an unusual length, a bulk order, a repair or an order you have placed.', alternates: { canonical: '/contact' } };
 export default function Contact() {
   const any = site.whatsapp || site.email;
   return (

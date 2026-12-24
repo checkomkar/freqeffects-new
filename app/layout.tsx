@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Archivo, Instrument_Sans } from 'next/font/google';
 import Link from 'next/link';
+import { Analytics } from '@/components/Analytics';
 import { CartLink } from '@/components/CartLink';
 import { CustomOrder } from '@/components/CustomOrder';
 import { JsonLd } from '@/components/JsonLd';
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   description: site.description,
   openGraph: { type: 'website', siteName: site.name, locale: 'en_IN', images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'A FreqEffects jack plug on black' }] },
   twitter: { card: 'summary_large_image' },
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION, ...(process.env.BING_SITE_VERIFICATION && { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } }) },
 };
 export const viewport: Viewport = { themeColor: '#000000' };
 
@@ -58,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
         {(site.whatsapp || site.email) && <CustomOrder whatsapp={site.whatsapp} email={site.email} />}
+        {site.gaId && <Analytics id={site.gaId} />}
         <JsonLd data={{ '@graph': [
           { '@type': 'OnlineStore', '@id': `${site.url}/#store`, name: site.name, alternateName: 'FQFX', url: site.url, logo: `${site.url}/apple-icon.png`, image: `${site.url}/og.jpg`, description: site.description, areaServed: 'IN', slogan: 'Precision. Performance. Pure sound.', ...(site.email && { email: site.email }), ...(site.whatsapp && { telephone: `+${site.whatsapp}` }), ...(site.profiles.length && { sameAs: site.profiles.map((p) => p.url) }) },
           { '@type': 'WebSite', '@id': `${site.url}/#website`, url: site.url, name: site.name, publisher: { '@id': `${site.url}/#store` }, inLanguage: 'en-IN' },

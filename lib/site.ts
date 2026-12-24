@@ -5,7 +5,9 @@ export const site = {
   name: 'FreqEffects',
   url: (process.env.NEXT_PUBLIC_SITE_URL || (host ? `https://${host}` : 'http://localhost:3000')).replace(/\/$/, ''),
   description:
-    'Guitar, patch, microphone and balanced cables soldered by hand in India with Neutrik connectors and Mogami, Klotz, Belden or Spectra cable.',
+    'Guitar, patch, microphone and balanced cables soldered by hand in India with Mogami, Klotz, Belden or Spectra cable and Neutrik or flat-back plugs.',
+  /** Google Analytics measurement ID, such as G-XXXXXXX. Leave it out to switch analytics off. */
+  gaId: process.env.NEXT_PUBLIC_GA_ID || '',
   whatsapp: (process.env.WHATSAPP_NUMBER || '').replace(/\D/g, ''),
   email: process.env.CONTACT_EMAIL || '',
   // CONFIRM BEFORE LAUNCH: these are promises to customers.

@@ -28,6 +28,8 @@ npm run build
 
 The live site is https://freqeffects.com (DNS at GoDaddy, hosted on Vercel). Every push to `main` on GitHub publishes it, so run `npm test` and `npm run build` first. On Vercel, the order settings below go in Project Settings > Environment Variables, then redeploy.
 
+After publishing new or changed pages, run `npm run indexnow` to tell Bing.
+
 ## Turning on orders
 
 Copy `.env.example` to `.env.local`.

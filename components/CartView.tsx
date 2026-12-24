@@ -2,8 +2,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { cartEvent } from '@/lib/analytics';
 import { setQty, useCart } from '@/lib/cart';
 import { describe, keyOf, nameOf, priceOf } from '@/lib/catalog';
+import { forgetDetails, readDetails, saveDetails } from '@/lib/details';
 import { priceOrder } from '@/lib/order';
 import { rupees } from '@/lib/site';
 
@@ -24,7 +26,7 @@ const fields: [string, string, React.InputHTMLAttributes<HTMLInputElement>][] = 
   ['name', 'Full name', { autoComplete: 'name', maxLength: 80 }],
   ['phone', 'Mobile number', { autoComplete: 'tel', type: 'tel', pattern: '(\\+?91[\\s\\-]?)?[6-9][0-9\\s\\-]{9,11}', title: '10-digit Indian mobile number' }],
   ['email', 'Email', { autoComplete: 'email', type: 'email', maxLength: 120 }],
-  ['address', 'Address', { autoComplete: 'street-address', maxLength: 240 }],
+  ['address', 'Address', {}],
   ['city', 'City', { autoComplete: 'address-level2', maxLength: 60 }],
   ['state', 'State', { autoComplete: 'address-level1', maxLength: 60 }],
   ['pin', 'PIN code', { autoComplete: 'postal-code', inputMode: 'numeric', pattern: '[1-9][0-9]{5}', maxLength: 6, title: '6-digit PIN code' }],
@@ -35,6 +37,8 @@ export function CartView({ mode }: { mode: Mode }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [saved] = useState(readDetails); // the form only appears in the browser, once the cart is read
+  const [remember, setRemember] = useState(saved.remember);
   const order = priceOrder(lines);
 
   if (!order) return (
@@ -47,11 +51,14 @@ export function CartView({ mode }: { mode: Mode }) {
   async function pay(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const customer = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    customer.address = customer.address.trim().replace(/\s*\n\s*/g, '\n'); // forms send two characters for each new line
+    if (remember) saveDetails(customer); else forgetDetails();
     setBusy(true); setError('');
     try {
       const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lines, customer }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+      cartEvent('begin_checkout', lines);
       await loadRazorpay();
       new window.Razorpay!({
         key: data.key, order_id: data.orderId, amount: data.amount, currency: 'INR', name: 'FreqEffects', description: 'Handmade audio cables',
@@ -59,7 +66,7 @@ export function CartView({ mode }: { mode: Mode }) {
         modal: { ondismiss: () => setBusy(false) },
         handler: async (r: RazorpayResult) => {
           const check = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(r) }).then((x) => x.json()).catch(() => null);
-          if (check?.ok) { router.push(`/thanks?payment=${encodeURIComponent(r.razorpay_payment_id)}`); return; }
+          if (check?.ok) { cartEvent('purchase', lines, { transaction_id: r.razorpay_payment_id, value: data.amount / 100, shipping: order!.shipping }); router.push(`/thanks?payment=${encodeURIComponent(r.razorpay_payment_id)}`); return; }
           setBusy(false);
           setError(`We could not confirm the payment. Do not pay again. Contact us with payment ID ${r.razorpay_payment_id}.`);
         },
@@ -95,7 +102,13 @@ export function CartView({ mode }: { mode: Mode }) {
         </dl>
         {mode.kind === 'razorpay' && (
           <form onSubmit={pay} className="mt-7 grid grid-cols-2 gap-4">
-            {fields.map(([name, label, props]) => <label key={name} className={`field ${['city', 'state', 'pin'].includes(name) ? '' : 'col-span-2'}`}>{label}<input name={name} required {...props} /></label>)}
+            {fields.map(([name, label, props]) => <label key={name} className={`field ${['city', 'state', 'pin'].includes(name) ? '' : 'col-span-2'}`}>{label}{name === 'address'
+              ? <textarea name={name} required rows={3} maxLength={240} autoComplete="street-address" defaultValue={saved.values[name]} />
+              : <input name={name} required defaultValue={saved.values[name]} {...props} />}</label>)}
+            <label className="col-span-2 flex items-start gap-3">
+              <input type="checkbox" className="mt-1 size-5 shrink-0 accent-black" checked={remember} onChange={(e) => { setRemember(e.target.checked); if (!e.target.checked) forgetDetails(); }} />
+              <span>Remember my details on this device<span className="block text-[.95rem] text-black/75">Untick this on a shared computer.</span></span>
+            </label>
             <button className="btn col-span-2" disabled={busy}>{busy ? 'Opening payment…' : `Pay ${rupees(order.total)}`}</button>
             <p className="col-span-2 text-[.95rem]">UPI, cards and netbanking through Razorpay. We never see your card details.</p>
           </form>
