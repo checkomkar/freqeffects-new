@@ -22,7 +22,11 @@ export async function POST(req: Request) {
   const res = await fetch('https://api.razorpay.com/v1/orders', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString('base64')}` },
-    body: JSON.stringify({ amount: order.total * 100, currency: 'INR', receipt: `fqfx_${Date.now()}`, notes }),
+    body: JSON.stringify({
+      amount: order.total * 100, currency: 'INR', receipt: `fqfx_${Date.now()}`, notes,
+      // Collect the money at once, whatever the dashboard is set to. Expiry times are in minutes.
+      payment: { capture: 'automatic', capture_options: { automatic_expiry_period: 60, manual_expiry_period: 7200, refund_speed: 'normal' } },
+    }),
     signal: AbortSignal.timeout(15000),
   }).catch(() => null);
   if (!res?.ok) {
