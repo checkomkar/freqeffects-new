@@ -26,7 +26,7 @@ npm run build
 
 ## Going live
 
-The live site is https://freqeffects.vercel.app. Every push to `main` on GitHub publishes it, so run `npm test` and `npm run build` first. On Vercel, the order settings below go in Project Settings > Environment Variables, then redeploy.
+The live site is https://freqeffects.com (DNS at GoDaddy, hosted on Vercel). Every push to `main` on GitHub publishes it, so run `npm test` and `npm run build` first. On Vercel, the order settings below go in Project Settings > Environment Variables, then redeploy.
 
 ## Turning on orders
 
