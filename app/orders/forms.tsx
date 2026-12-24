@@ -1,12 +1,19 @@
 'use client';
 import { startTransition, useActionState, useState } from 'react';
+import { steady } from '@/lib/steady';
 import { couriers, stageLabels, statuses, type Status } from '@/lib/tracking';
 import { email, findMissing, login, save, type Result } from './actions';
+
+const offline = (text: string): Result => ({ ok: false, text });
+const signIn = steady<Result>(login, offline('The connection was cut before we got an answer. Check your internet, reload the page and try again.'), true);
+const look = steady<Result>(() => findMissing(), offline('The connection was cut. Try again.'), true);
+const store = steady<Result>(save, offline('The connection was cut, so this may not be saved. Press Save again.'));
+const mail = steady<Result>(email, offline('The connection was cut. Reload the page to see whether the email was sent.'));
 
 const Note = ({ r }: { r: Result }) => <p role="status" className={`empty:hidden ${r?.ok ? '' : 'font-semibold text-[#8f1812]'}`}>{r?.text}</p>;
 
 export function Login() {
-  const [r, go, busy] = useActionState(login, null);
+  const [r, go, busy] = useActionState(signIn, null);
   return (
     <form action={go} className="mt-8 grid max-w-sm gap-4">
       <label className="field">Password<input name="password" type="password" required autoComplete="current-password" /></label>
@@ -17,13 +24,13 @@ export function Login() {
 }
 
 export function FindMissing() {
-  const [r, go, busy] = useActionState(findMissing, null);
+  const [r, go, busy] = useActionState(look, null);
   return <form action={go} className="flex flex-wrap items-center gap-x-4 gap-y-2"><button className="link font-semibold" disabled={busy}>{busy ? 'Checking Razorpay…' : 'Check Razorpay for missing orders'}</button><Note r={r} /></form>;
 }
 
 type Props = { id: string; status: Status; courier: string; tracking: string; note: string; confirmed: string; shipped: string };
 export function Editor(o: Props) {
-  const [r, go, busy] = useActionState(save, null), [e, send, sending] = useActionState(email, null), [status, setStatus] = useState(o.status);
+  const [r, go, busy] = useActionState(store, null), [e, send, sending] = useActionState(mail, null), [status, setStatus] = useState(o.status);
   const parcel = status === 'shipped' || status === 'delivered';
   return (
     <div className="grid h-fit gap-5 bg-mist p-5 sm:p-6">

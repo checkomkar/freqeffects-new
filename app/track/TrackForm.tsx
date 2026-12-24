@@ -1,10 +1,13 @@
 'use client';
 import { startTransition, useActionState } from 'react';
+import { steady } from '@/lib/steady';
 import { stageLabels, stages, stageText } from '@/lib/tracking';
-import { findOrder } from './actions';
+import { findOrder, type Found } from './actions';
+
+const find = steady<Found>(findOrder, { error: 'The connection was cut. Check your internet and try again.' }, true);
 
 export function TrackForm({ order }: { order: string }) {
-  const [r, go, busy] = useActionState(findOrder, null);
+  const [r, go, busy] = useActionState(find, null);
   const found = r && 'id' in r ? r : null, at = found ? stages.indexOf(found.status as never) : -1;
   const dates = found ? [found.placed, '', found.shipped, found.delivered] : [];
   return (
