@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
-import { kinds, packs, priceOf, products, viewsOf, type Config, type Kind } from './catalog.ts';
+import { finishesFor, kinds, packs, priceOf, products, viewsOf, type Config, type Kind } from './catalog.ts';
 import { resonance, response } from './tone.ts';
 
 const ok: Config = { kind: 'instrument', cable: 'spectra', length: 3, ends: 'ss', finish: 'nickel', sleeve: 'red', pack: 1 };
@@ -30,9 +30,16 @@ test('listed prices are exact', () => {
 test('every plug choice on a product page has its own existing picture', () => {
   for (const p of products) {
     const views = viewsOf(p);
-    if (p.config.kind !== 'balanced') assert.deepEqual(views.map((v) => v.ends).sort(), [...kinds[p.config.kind].ends].sort(), p.slug);
+    if (p.config.kind !== 'balanced' && p.config.ends !== 'ff') assert.deepEqual(views.map((v) => v.ends).sort(), kinds[p.config.kind].ends.filter((e) => e !== 'ff').sort(), p.slug);
     for (const v of views) assert.ok(existsSync(`public${v.image}`), v.image);
   }
+});
+test('flat plugs are sold in nickel only, on patch cables only', () => {
+  const flat: Config = { ...ok, kind: 'patch', length: 0.2, ends: 'ff' };
+  assert.deepEqual(finishesFor('ff'), ['nickel']);
+  assert.equal(priceOf(flat), 890);
+  assert.equal(priceOf({ ...flat, finish: 'black' }), null);
+  assert.equal(priceOf({ ...ok, ends: 'ff' }), null);
 });
 test('tampered orders are refused', () => {
   for (const bad of [{ length: -5 }, { length: NaN }, { length: '3' }, { length: 999 }, { cable: 'constructor' }, { kind: '__proto__' }, { ends: 'xx' }, { pack: 0 }, { pack: 0.1 }, { finish: 'gold' }, { sleeve: 'toString' }])

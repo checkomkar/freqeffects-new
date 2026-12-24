@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { addToCart } from '@/lib/cart';
-import { describe, endLabels, kinds, lengthLabel, nameOf, packLabel, packs, priceOf, sleeves, type Config, type Finish, type Kind, type Sleeve } from '@/lib/catalog';
+import { describe, endLabels, finishesFor, kinds, lengthLabel, nameOf, packLabel, packs, priceOf, sleeves, type Config, type Finish, type Kind, type Sleeve } from '@/lib/catalog';
 import { rupees } from '@/lib/site';
 import { CablePreview } from './CablePreview';
 import { Options } from './OptionPickers';
@@ -35,8 +35,8 @@ export function Builder() {
           </label>
           <p id="length-help" className={lengthOk ? 'text-black/75' : 'font-semibold text-[#8f1812]'}>{lengthOk ? `Anything from ${lengthLabel(k.min)} to ${lengthLabel(k.max)}.` : `Enter a length between ${k.min} and ${k.max} metres.`}</p>
         </div>
-        {k.ends.length > 1 && <Options legend="Connectors" name="ends" value={c.ends} options={k.ends.map((v) => ({ value: v, label: endLabels[v] }))} onChange={(ends) => set({ ends })} />}
-        <Options<Finish> legend="Connector finish" name="finish" value={c.finish} options={[{ value: 'black', label: 'Black' }, { value: 'nickel', label: 'Nickel' }]} onChange={(finish) => set({ finish })} />
+        {k.ends.length > 1 && <Options legend="Connectors" name="ends" value={c.ends} options={k.ends.map((v) => ({ value: v, label: endLabels[v] }))} onChange={(ends) => set({ ends, finish: finishesFor(ends).includes(c.finish) ? c.finish : 'nickel' })} />}
+        <Options<Finish> legend="Connector finish" name="finish" value={c.finish} options={finishesFor(c.ends).map((v) => ({ value: v, label: v === 'black' ? 'Black' : 'Nickel' }))} onChange={(finish) => set({ finish })} />
         <Options<Sleeve> legend="Sleeve colour, to tell your cables apart" name="sleeve" value={c.sleeve} options={(Object.keys(sleeves) as Sleeve[]).map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1), swatch: sleeves[v] }))} onChange={(sleeve) => set({ sleeve })} />
         <Options legend="Quantity" name="pack" value={c.pack} options={packs[c.kind].map((v) => ({ value: v, label: packLabel(v) }))} onChange={(pack) => set({ pack })} />
       </div>

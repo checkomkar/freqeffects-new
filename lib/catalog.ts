@@ -1,5 +1,5 @@
 export type Kind = 'instrument' | 'patch' | 'microphone' | 'balanced';
-export type Ends = 'ss' | 'sr' | 'rr' | 'xx' | 'tt' | 'tx';
+export type Ends = 'ss' | 'sr' | 'rr' | 'xx' | 'tt' | 'tx' | 'ff';
 export type Finish = 'black' | 'nickel';
 export type Sleeve = 'black' | 'red' | 'blue' | 'white';
 
@@ -8,16 +8,19 @@ export type Config = { kind: Kind; cable: string; length: number; ends: Ends; fi
 
 /** Selling prices in rupees: a build charge, plus cable by the metre, plus the two connectors below. */
 type CableSpec = { name: string; make: number; perMetre: number };
-type Plug = 'straight' | 'angle' | 'trs' | 'xlrFemale' | 'xlrMale';
+type Plug = 'straight' | 'angle' | 'flat' | 'trs' | 'xlrFemale' | 'xlrMale';
 /** Black shells with gold contacts cost far more than nickel ones. `npm run margins` checks these against what the parts cost. */
 export const plugPrices: Record<Finish, Record<Plug, number>> = {
-  black: { straight: 1150, angle: 1230, trs: 1400, xlrFemale: 1400, xlrMale: 1200 },
-  nickel: { straight: 500, angle: 600, trs: 600, xlrFemale: 550, xlrMale: 500 },
+  black: { straight: 1150, angle: 1230, flat: 350, trs: 1400, xlrFemale: 1400, xlrMale: 1200 },
+  nickel: { straight: 500, angle: 600, flat: 350, trs: 600, xlrFemale: 550, xlrMale: 500 },
 };
 export const plugsOf: Record<Ends, [Plug, Plug]> = {
   ss: ['straight', 'straight'], sr: ['straight', 'angle'], rr: ['angle', 'angle'],
-  xx: ['xlrFemale', 'xlrMale'], tt: ['trs', 'trs'], tx: ['trs', 'xlrMale'],
+  xx: ['xlrFemale', 'xlrMale'], tt: ['trs', 'trs'], tx: ['trs', 'xlrMale'], ff: ['flat', 'flat'],
 };
+
+/** Flat plugs only come in bright metal. */
+export const finishesFor = (ends: Ends): Finish[] => (ends === 'ff' ? ['nickel'] : ['black', 'nickel']);
 
 export const kinds: Record<Kind, { label: string; slug: string; ends: Ends[]; lengths: number[]; max: number; min: number; cables: Record<string, CableSpec> }> = {
   instrument: {
@@ -30,7 +33,7 @@ export const kinds: Record<Kind, { label: string; slug: string; ends: Ends[]; le
     },
   },
   patch: {
-    label: 'Pedal patch', slug: 'patch-cables', ends: ['rr', 'sr', 'ss'], lengths: [0.15, 0.2, 0.3, 0.45, 0.6, 1], min: 0.1, max: 1,
+    label: 'Pedal patch', slug: 'patch-cables', ends: ['rr', 'ff', 'sr', 'ss'], lengths: [0.15, 0.2, 0.3, 0.45, 0.6, 1], min: 0.1, max: 1,
     cables: {
       'mogami-2319': { name: 'Mogami 2319', make: 350, perMetre: 500 },
       spectra: { name: 'Spectra', make: 100, perMetre: 110 },
@@ -55,7 +58,7 @@ export const kinds: Record<Kind, { label: string; slug: string; ends: Ends[]; le
 
 export const endLabels: Record<Ends, string> = {
   ss: 'Straight to straight', sr: 'Straight to right angle', rr: 'Right angle both ends',
-  xx: 'XLR female to XLR male', tt: 'TRS jack to TRS jack', tx: 'TRS jack to XLR male',
+  xx: 'XLR female to XLR male', tt: 'TRS jack to TRS jack', tx: 'TRS jack to XLR male', ff: 'Flat back both ends',
 };
 export const sleeves: Record<Sleeve, string> = { black: '#2a2a2a', red: '#d3101a', blue: '#2b5fb3', white: '#f2f2f0' };
 export const packs: Record<Kind, number[]> = { instrument: [1, 2], patch: [1, 3, 5], microphone: [1, 2], balanced: [1, 2] };
@@ -68,7 +71,7 @@ export function priceOf(c: Config): number | null {
   const spec = k && Object.hasOwn(k.cables, c.cable) ? k.cables[c.cable] : null;
   if (!k || !spec || !k.ends.includes(c.ends) || !packs[c.kind].includes(c.pack)) return null;
   if (typeof c.length !== 'number' || !(c.length >= k.min && c.length <= k.max)) return null;
-  if (!['black', 'nickel'].includes(c.finish) || !Object.hasOwn(sleeves, c.sleeve)) return null;
+  if (!finishesFor(c.ends).includes(c.finish) || !Object.hasOwn(sleeves, c.sleeve)) return null;
   const [a, b] = plugsOf[c.ends], plug = plugPrices[c.finish];
   // round up to the next price ending in 90
   const single = Math.ceil((spec.make + spec.perMetre * c.length + plug[a] + plug[b] + 10) / 100 - 1e-9) * 100 - 10;
@@ -89,6 +92,7 @@ export type Product = {
   summary: string; body: string[]; bestFor: string; specs: [string, string][]; faqs: [string, string][];
 };
 const jack = 'Neutrik 6.35 mm mono (TS)';
+const flat = 'Flat (pancake) 6.35 mm mono (TS), bright metal';
 const workmanship: [string, string] = ['Warranty', 'Lifetime, on our soldering and assembly'];
 const base = { finish: 'black', sleeve: 'red', pack: 1 } as const;
 
@@ -136,6 +140,26 @@ export const products: Product[] = [
     bestFor: 'First upgrade, practice, a dependable spare',
     specs: [['Cable', 'Spectra instrument cable'], ['Connectors', `${jack}, nickel`], ['Lengths', '1 to 10 metres, or any length you ask for'], workmanship],
     faqs: [['What is the difference between this and the Mogami cable?', 'The cable and the plug finish. Mogami has a published low capacitance and an extra noise-draining layer, and we fit it with black and gold Neutrik plugs. This one has nickel Neutrik plugs and the same soldering. If you play through buffered pedals or at home, Spectra is the better value.']],
+  },
+  {
+    slug: 'mogami-2319-flat-patch-cables', name: 'Mogami 2319 flat-back patch cables', image: '/images/cables/mogami-2319-flat-patch-cables.jpg',
+    alt: 'Three short black patch cables with flat chrome pancake jack plugs and red sleeves',
+    config: { ...base, kind: 'patch', cable: 'mogami-2319', length: 0.15, ends: 'ff', finish: 'nickel', pack: 3 },
+    summary: 'Flat pancake plugs at both ends, so pedals can sit closer together.',
+    body: ['The body of a flat-back plug lies against the side of the pedal instead of sticking out from it. On a full board that wins back space at every connection.', 'We pair them with Mogami 2319, a slim 5 mm cable that turns easily in the gap that is left.'],
+    bestFor: 'Tightly packed pedalboards',
+    specs: [['Cable', 'Mogami W2319, 23 AWG copper core'], ['Outer diameter', '5 mm'], ['Capacitance', '155 pF per metre'], ['Connectors', flat], workmanship],
+    faqs: [['Are flat-back plugs the same as pancake plugs?', 'Yes. Flat back, pancake and low profile are all names for the same kind of plug, with a thin body and the jack at a right angle.'], ['Are these Neutrik connectors?', 'No. These use a flat metal plug that is not made by Neutrik. If you want Neutrik, choose our right-angle patch cables, which need a little more room.']],
+  },
+  {
+    slug: 'spectra-flat-patch-cable', name: 'Spectra flat-back patch cable', image: '/images/cables/spectra-flat-patch-cable.jpg',
+    alt: 'Single short black patch cable with a flat chrome pancake jack plug at each end',
+    config: { ...base, kind: 'patch', cable: 'spectra', length: 0.2, ends: 'ff', finish: 'nickel', sleeve: 'black' },
+    summary: 'The space-saving flat plug at our lowest patch cable price.',
+    body: ['The same flat pancake plugs as our Mogami patch cables, soldered to Spectra cable to keep the price down.', 'Buy one for a tight spot, or a pack of five to redo the board.'],
+    bestFor: 'Tight boards on a budget',
+    specs: [['Cable', 'Spectra instrument cable'], ['Connectors', flat], ['Lengths', '10 cm to 1 metre'], workmanship],
+    faqs: [['Will a flat-back plug fit my pedal?', 'It fits any standard 6.35 mm jack. Check that nothing next to the jack, such as a knob or a raised edge, is in the way of the flat body.']],
   },
   {
     slug: 'mogami-2319-patch-cables', name: 'Mogami 2319 patch cables', image: '/images/cables/mogami-2319-patch-cables.jpg',
@@ -237,10 +261,10 @@ export const categories: { kind: Kind; slug: string; title: string; metaTitle: s
     faqs: [['Which guitar cable should I buy?', 'If you play a passive guitar straight into an amp, choose Mogami 2524, or Klotz AC110 for runs over 6 metres. If your first pedal is buffered or your guitar is active, cable type matters less and Spectra is good value.'], ['Do expensive guitar cables sound better?', 'Only in ways you can measure. Capacitance changes the treble of passive guitars, and shielding changes noise. Beyond that you are paying for reliable connectors and careful soldering.'], ['What is the maximum length for a guitar cable?', 'Keep a passive guitar under about 6 metres before the first buffer. With active pickups or a buffered pedal up front you can run 10 metres or more.']],
   },
   {
-    kind: 'patch', slug: 'patch-cables', title: 'Pedalboard patch cables', metaTitle: 'Pedalboard patch cables with Neutrik plugs, made in India',
-    intro: 'Short, soldered links between pedals. Right-angle plugs as standard, and any length from 10 cm to 1 metre.',
-    answer: 'Use 15 cm patch cables between neighbouring pedals, 30 cm between rows and 45 to 60 cm to cross the board. A board with six pedals normally needs five patch cables.',
-    faqs: [['How many patch cables do I need?', 'One fewer than the number of pedals in a simple chain. Six pedals need five patch cables, plus your two long cables for the guitar and the amp.'], ['Why did my pedalboard stop working?', 'Patch cables are the most common cause. Bypass pedals one at a time, and swap each patch cable with one you know works until the sound returns.']],
+    kind: 'patch', slug: 'patch-cables', title: 'Pedalboard patch cables', metaTitle: 'Pedalboard patch cables in India, flat-back or Neutrik plugs',
+    intro: 'Short, soldered links between pedals. Choose flat-back plugs for the tightest fit or Neutrik right-angle plugs, in any length from 10 cm to 1 metre.',
+    answer: 'Use 15 cm patch cables between neighbouring pedals, 30 cm between rows and 45 to 60 cm to cross the board. A board with six pedals normally needs five patch cables. Flat-back plugs let pedals sit closest together.',
+    faqs: [['Should I choose flat-back or right-angle plugs?', 'Choose flat-back (pancake) plugs when space is tight, because the body lies against the pedal. Choose Neutrik right-angle plugs when you have a little more room and want a bigger body to grip.'], ['How many patch cables do I need?', 'One fewer than the number of pedals in a simple chain. Six pedals need five patch cables, plus your two long cables for the guitar and the amp.'], ['Why did my pedalboard stop working?', 'Patch cables are the most common cause. Bypass pedals one at a time, and swap each patch cable with one you know works until the sound returns.']],
   },
   {
     kind: 'microphone', slug: 'xlr-cables', title: 'XLR microphone cables', metaTitle: 'XLR microphone cables in India, Neutrik terminated',

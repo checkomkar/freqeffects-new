@@ -12,7 +12,7 @@ export function BuyBox({ product: p, intro, after }: { product: Product; intro: 
   const [c, setC] = useState(p.config);
   const [added, setAdded] = useState(false);
   const set = (patch: Partial<typeof c>) => { setC({ ...c, ...patch }); setAdded(false); };
-  const k = kinds[c.kind], views = viewsOf(p), fixedEnds = c.kind === 'balanced';
+  const k = kinds[c.kind], views = viewsOf(p), ends = k.ends.filter((e) => views.some((v) => v.ends === e));
   return (
     <div className="wrap mt-6 flex flex-col lg:grid lg:grid-cols-[3fr_2fr] lg:gap-x-14">
       {/* on phones the picture stays in view while the options scroll under it */}
@@ -26,7 +26,7 @@ export function BuyBox({ product: p, intro, after }: { product: Product; intro: 
       {intro}
       <div className="space-y-6">
       <Options legend="Length" name="length" value={c.length} options={k.lengths.map((v) => ({ value: v, label: lengthLabel(v) }))} onChange={(length) => set({ length })} />
-      {!fixedEnds && k.ends.length > 1 && <Options legend="Plugs" name="ends" value={c.ends} options={k.ends.map((v) => ({ value: v, label: endLabels[v] }))} onChange={(ends) => set({ ends })} />}
+      {ends.length > 1 && <Options legend="Plugs" name="ends" value={c.ends} options={ends.map((v) => ({ value: v, label: endLabels[v] }))} onChange={(ends) => set({ ends })} />}
       <Options legend="Quantity" name="pack" value={c.pack} options={packs[c.kind].map((v) => ({ value: v, label: packLabel(v) }))} onChange={(pack) => set({ pack })} />
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-black/30 pt-6">
         <p className="num text-4xl font-semibold" aria-live="polite">{rupees(priceOf(c)!)}</p>

@@ -2,7 +2,7 @@ import { lengthLabel, sleeves, type Config } from '@/lib/catalog';
 
 const JACKET: Record<string, string> = { 'klotz-my206': '#b3141c' };
 
-function Plug({ type, body, metal, sleeve }: { type: 'jack' | 'trs' | 'angle' | 'xlrf' | 'xlrm'; body: string; metal: string; sleeve: string }) {
+function Plug({ type, body, metal, sleeve }: { type: 'jack' | 'trs' | 'angle' | 'flat' | 'xlrf' | 'xlrm'; body: string; metal: string; sleeve: string }) {
   // drawn pointing left, cable leaves from (0,0) to the right
   const edge = 'rgb(0 0 0 / .35)';
   const shaft = (x: number, rings: number) => (
@@ -16,6 +16,8 @@ function Plug({ type, body, metal, sleeve }: { type: 'jack' | 'trs' | 'angle' | 
     <g>
       {type === 'angle' ? (
         <g><g transform="translate(-62 14) rotate(-90)">{shaft(0, 1)}</g><rect x={-80} y={-17} width={36} height={34} rx={5} fill={body} stroke={edge} /><rect x={-46} y={-13} width={32} height={26} rx={3} fill={body} stroke={edge} /></g>
+      ) : type === 'flat' ? (
+        <g><g transform="translate(-66 7) rotate(-90)">{shaft(0, 1)}</g><path d="M-14 -9 H-74 q-14 0 -14 9 t14 9 H-14z" fill={body} stroke={edge} /><path d="M-86 0H-14" stroke={edge} /></g>
       ) : type.startsWith('xlr') ? (
         <g>
           <rect x={-112} y={-24} width={type === 'xlrm' ? 46 : 40} height={48} rx={4} fill={body} stroke={edge} />
@@ -33,7 +35,7 @@ function Plug({ type, body, metal, sleeve }: { type: 'jack' | 'trs' | 'angle' | 
 export function CablePreview({ config: c }: { config: Config }) {
   const body = c.finish === 'black' ? '#1b1b1b' : '#bdbdbd';
   const metal = c.finish === 'black' ? '#dba94a' : '#dedede';
-  const [a, b] = ({ ss: ['jack', 'jack'], sr: ['jack', 'angle'], rr: ['angle', 'angle'], xx: ['xlrf', 'xlrm'], tt: ['trs', 'trs'], tx: ['trs', 'xlrm'] } as const)[c.ends];
+  const [a, b] = ({ ss: ['jack', 'jack'], sr: ['jack', 'angle'], rr: ['angle', 'angle'], xx: ['xlrf', 'xlrm'], tt: ['trs', 'trs'], tx: ['trs', 'xlrm'], ff: ['flat', 'flat'] } as const)[c.ends];
   const jacket = JACKET[c.cable] ?? '#1b1b1b';
   const loops = c.length <= 1 ? 0 : c.length <= 3 ? 2 : c.length <= 6 ? 3 : 4;
   const wire = loops === 0

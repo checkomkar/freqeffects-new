@@ -72,7 +72,7 @@ export default function Home() {
       <div className="wrap pb-20 sm:pb-32">
         <Faq items={[
           ['Which cable should I buy for my electric guitar?', 'For a passive guitar straight into an amp, choose Mogami 2524, 3 metres at home or 5 to 6 metres on stage. If your first pedal is buffered, Spectra gives you Neutrik connectors for less.'],
-          ['Are these original Neutrik connectors?', 'Yes. Every cable we sell is fitted with Neutrik connectors, including the least expensive.'],
+          ['Are these original Neutrik connectors?', 'Yes, on all our guitar, XLR and studio cables, including the least expensive. Patch cables come with Neutrik right-angle plugs or with flat-back plugs, which are not made by Neutrik.'],
           ['Can you make a custom length?', 'Yes. Instrument cables from 50 cm to 10 metres, patch cables from 10 cm to 1 metre, and XLR cables up to 20 metres. Use the cable builder for an instant price.'],
           ['What does the warranty cover?', 'Our soldering and assembly, for the life of the cable. If a joint fails in normal use we repair or replace it.'],
         ]} />

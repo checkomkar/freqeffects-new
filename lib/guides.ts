@@ -31,7 +31,7 @@ export const guides: Guide[] = [
       { h: 'What you will actually hear', p: 'At 5 metres, Mogami 2524 adds about 325 pF more than Klotz AC110. With a passive single coil that moves the treble peak down. It is a small change, easiest to hear when you swap cables back to back.' },
       { p: 'Handling noise is easier to notice. Mogami 2524, Mogami 2319 and Klotz AC110 have a conductive plastic layer that drains static, so they stay quiet when stepped on or moved.' },
       { h: 'For microphones', p: 'Mogami 2534 uses four conductors to cancel hum. Klotz MY206 has two, in a softer jacket that suits the stage, and Belden 8412 has two thick ones under a braided shield. Mogami 2549 uses two thicker conductors with lower capacitance, which suits line-level studio connections. In a quiet room you will struggle to tell any of them apart.' },
-      { h: 'Where cables really fail', p: 'Cables rarely fail in the middle. They fail at the plug, where bending breaks strands or a weak solder joint lets go. That is why we use Neutrik connectors on every cable, including the least expensive.' },
+      { h: 'Where cables really fail', p: 'Cables rarely fail in the middle. They fail at the plug, where bending breaks strands or a weak solder joint lets go. That is why we use Neutrik connectors on every guitar cable, including the least expensive.' },
       { link: ['Compare all guitar cables', '/cables/guitar-cables'] },
     ],
     faqs: [['Is Mogami worth the extra money?', 'For recording and a quiet, well-shielded cable, yes. If low capacitance is all you want, Klotz AC110 is lower and costs less. For buffered pedalboards and short runs, the cheaper cables do the same job.']],
@@ -52,11 +52,11 @@ export const guides: Guide[] = [
   {
     slug: 'pedalboard-patch-cable-guide', date, title: 'How to choose patch cables for a pedalboard',
     description: 'Work out how many patch cables you need, which lengths, and which plugs, before you order for your pedalboard.',
-    answer: 'You need one fewer patch cable than you have pedals. Order 15 cm cables for neighbouring pedals, 30 cm between rows and 45 to 60 cm to cross the board. Right-angle plugs save the most space.',
+    answer: 'You need one fewer patch cable than you have pedals. Order 15 cm cables for neighbouring pedals, 30 cm between rows and 45 to 60 cm to cross the board. Flat-back plugs save the most space.',
     blocks: [
       { h: 'Measure first', ul: ['Place the pedals where you want them, with room for the plugs.', 'Measure from jack to jack along the path the cable will take, including bends.', 'Add 3 to 5 cm so nothing is under tension.', 'Round up to the next length.'] },
       { h: 'Typical lengths', table: { head: ['Connection', 'Length'], rows: [['Pedals side by side', '10 to 15 cm'], ['Pedals with top-mounted jacks', '15 to 20 cm'], ['One row to the next', '30 cm'], ['Across the board', '45 to 60 cm'], ['Effects loop to the board edge', '1 m']] } },
-      { h: 'Right angle or straight', p: 'Right-angle plugs sit close to the pedal and suit side-mounted jacks. Straight plugs are easier when jacks are on the top edge or very close together. You can have one of each.' },
+      { h: 'Flat back, right angle or straight', p: 'Flat-back plugs, also called pancake plugs, have a thin body that lies against the pedal, so they need the least room. Right-angle plugs sit close to the pedal and suit side-mounted jacks. Straight plugs are easier when jacks are on the top edge or very close together. You can have one right-angle and one straight.' },
       { h: 'Does patch cable affect tone?', p: `Hardly. Ten 15 cm patch cables add up to 1.5 metres, about ${Math.round(155 * 1.5)} pF in Mogami 2319. That is less than your main guitar cable, and a buffered pedal at the front removes the effect completely.` },
       { link: ['Build a patch cable to length', '/build'] },
     ],
