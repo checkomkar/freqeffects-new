@@ -9,7 +9,7 @@ const ok: Config = { kind: 'instrument', cable: 'spectra', length: 3, ends: 'ss'
 test('every product can be bought in every length and pack it offers', () => {
   for (const p of products) for (const length of kinds[p.config.kind].lengths) for (const pack of packs[p.config.kind]) {
     const price = priceOf({ ...p.config, length, pack });
-    assert.ok(price && Number.isInteger(price) && price >= 500, `${p.slug} ${length} ${pack} -> ${price}`);
+    assert.ok(price && Number.isInteger(price) && price >= 490, `${p.slug} ${length} ${pack} -> ${price}`);
   }
 });
 test('longer never costs less', () => {
@@ -37,7 +37,7 @@ test('every plug choice on a product page has its own existing picture', () => {
 test('flat plugs are sold in nickel only, on patch cables only', () => {
   const flat: Config = { ...ok, kind: 'patch', length: 0.2, ends: 'ff' };
   assert.deepEqual(finishesFor('ff'), ['nickel']);
-  assert.equal(priceOf(flat), 890);
+  assert.equal(priceOf(flat), 490);
   assert.equal(priceOf({ ...flat, finish: 'black' }), null);
   assert.equal(priceOf({ ...ok, ends: 'ff' }), null);
 });

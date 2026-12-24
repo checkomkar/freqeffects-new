@@ -11,8 +11,8 @@ type CableSpec = { name: string; make: number; perMetre: number };
 type Plug = 'straight' | 'angle' | 'flat' | 'trs' | 'xlrFemale' | 'xlrMale';
 /** Black shells with gold contacts cost far more than nickel ones. `npm run margins` checks these against what the parts cost. */
 export const plugPrices: Record<Finish, Record<Plug, number>> = {
-  black: { straight: 1150, angle: 1230, flat: 350, trs: 1400, xlrFemale: 1400, xlrMale: 1200 },
-  nickel: { straight: 500, angle: 600, flat: 350, trs: 600, xlrFemale: 550, xlrMale: 500 },
+  black: { straight: 1150, angle: 1230, flat: 180, trs: 1400, xlrFemale: 1400, xlrMale: 1200 },
+  nickel: { straight: 500, angle: 600, flat: 180, trs: 600, xlrFemale: 550, xlrMale: 500 },
 };
 export const plugsOf: Record<Ends, [Plug, Plug]> = {
   ss: ['straight', 'straight'], sr: ['straight', 'angle'], rr: ['angle', 'angle'],
@@ -250,6 +250,8 @@ export const viewsOf = (p: Product): { ends: Ends; image: string; alt: string }[
   { ends: p.config.ends, image: p.image, alt: p.alt },
   ...(Object.entries(p.views ?? {}) as [Ends, string][]).map(([ends, image]) => ({ ends, image, alt: `${p.name}, ${endLabels[ends].toLowerCase()}, ${p.config.finish} connectors` })),
 ];
+/** The name for headings: keeps hyphenated words such as flat-back on one line. */
+export const headingOf = (p: Product) => p.name.replace(/-/g, '-\u2060');
 export const productBySlug = (slug: string) => products.find((p) => p.slug === slug);
 export const productPrice = (p: Product) => priceOf(p.config)!;
 

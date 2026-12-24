@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { BuyBox } from '@/components/BuyBox';
 import { Breadcrumbs, Faq, JsonLd } from '@/components/JsonLd';
 import { ProductTile } from '@/components/ProductTile';
-import { categories, describe, kinds, nameOf, productBySlug, productPrice, products, viewsOf } from '@/lib/catalog';
+import { categories, describe, headingOf, kinds, nameOf, productBySlug, productPrice, products, viewsOf } from '@/lib/catalog';
 import { rupees, site } from '@/lib/site';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -26,7 +26,7 @@ export default async function ProductPage({ params }: Props) {
     <div className="pb-20">
       <div className="wrap"><Breadcrumbs trail={[['Shop', '/shop'], [cat.title, `/cables/${cat.slug}`], [p.name, `/products/${p.slug}`]]} /></div>
       <BuyBox product={p}
-        intro={<><h1 className="!text-[clamp(2.1rem,3.6vw,3.4rem)]">{p.name}</h1><p className="mb-8 mt-4 text-lg">{p.summary}</p></>}
+        intro={<><h1 className="!text-[clamp(2.1rem,3.6vw,3.4rem)]">{headingOf(p)}</h1><p className="mb-8 mt-4 text-lg">{p.summary}</p></>}
         after={<p className="border-t border-black/30 pt-5">Made to order and sent in {site.dispatchDays}. Shipping is {rupees(site.shippingFee)}, or free from {rupees(site.freeShippingFrom)}. <Link href="/policies/warranty" className="link">Lifetime workmanship warranty</Link>.</p>} />
       <div className="wrap mt-16 grid gap-x-14 gap-y-10 lg:grid-cols-2">
         <section><h2>About this cable</h2><div className="prose mt-5">{p.body.map((t) => <p key={t}>{t}</p>)}<p><strong>Best for:</strong> {p.bestFor.charAt(0).toLowerCase() + p.bestFor.slice(1)}.</p></div></section>

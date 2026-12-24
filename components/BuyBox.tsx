@@ -20,7 +20,7 @@ export function BuyBox({ product: p, intro, after }: { product: Product; intro: 
         <div className="sticky top-16 z-10 aspect-[4/3] w-full shrink-0 overflow-hidden bg-mist lg:relative lg:top-0">
           {views.map((v, i) => <Image key={v.ends} src={v.image} alt={v.ends === c.ends ? v.alt : ''} aria-hidden={v.ends !== c.ends} fill priority={i === 0} sizes="(min-width: 1024px) 60vw, 100vw" className={`object-cover transition-opacity duration-300 ${v.ends === c.ends ? 'opacity-100' : 'opacity-0'}`} />)}
         </div>
-        <p className="mb-8 mt-3 text-[.95rem] lg:mb-0 text-black/75">{views.length > 1 ? 'The picture shows the plugs you pick. The coil is not to scale.' : 'The coil is not to scale. We cut your cable to the length you choose.'}</p>
+        <p className="mb-8 mt-3 text-[.95rem] lg:mb-0 text-black/75">{views.length > 1 && 'The picture shows the plugs you pick. '}{c.kind === 'patch' ? 'The length shown is an example.' : 'The coil is not to scale.'}{views.length === 1 && ' We cut your cable to the length you choose.'}</p>
       </div>
       <div>
       {intro}
