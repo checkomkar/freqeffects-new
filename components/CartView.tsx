@@ -55,7 +55,7 @@ export function CartView({ mode }: { mode: Mode }) {
       await loadRazorpay();
       new window.Razorpay!({
         key: data.key, order_id: data.orderId, amount: data.amount, currency: 'INR', name: 'FreqEffects', description: 'Handmade audio cables',
-        prefill: { name: customer.name, email: customer.email, contact: customer.phone }, theme: { color: '#000000' },
+        prefill: { name: customer.name, email: customer.email, contact: `+91${customer.phone.replace(/\D/g, '').slice(-10)}` }, theme: { color: '#000000' },
         modal: { ondismiss: () => setBusy(false) },
         handler: async (r: RazorpayResult) => {
           const check = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(r) }).then((x) => x.json()).catch(() => null);
