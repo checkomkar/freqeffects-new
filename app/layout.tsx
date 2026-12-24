@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Archivo, Instrument_Sans } from 'next/font/google';
 import Link from 'next/link';
 import { CartLink } from '@/components/CartLink';
+import { CustomOrder } from '@/components/CustomOrder';
 import { JsonLd } from '@/components/JsonLd';
 import { categories } from '@/lib/catalog';
 import { site } from '@/lib/site';
@@ -51,11 +52,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <FooterList title="Learn" links={[['Guides', '/guides'], ['Hear cable length', '/#tone'], ['About', '/about'], ['Contact', '/contact']]} />
             <FooterList title="Orders" links={[['Shipping', '/policies/shipping'], ['Returns', '/policies/returns'], ['Warranty', '/policies/warranty'], ['Privacy', '/policies/privacy'], ['Terms', '/policies/terms']]} />
           </div>
-          <div className="wrap border-t border-white/25 py-6 text-[.95rem] text-white/75">
+          <div className="wrap border-t border-white/25 pb-24 pt-6 text-[.95rem] text-white/75">
             <p className="max-w-[95ch]">Neutrik, Mogami, Klotz, Belden and Spectra are trademarks of their owners. We use their parts and are not affiliated with them.</p>
             {site.profiles.length > 0 && <p className="mt-3 flex gap-5">{site.profiles.map((p) => <a key={p.url} href={p.url} className="link">{p.label}</a>)}</p>}
           </div>
         </footer>
+        {(site.whatsapp || site.email) && <CustomOrder whatsapp={site.whatsapp} email={site.email} />}
         <JsonLd data={{ '@graph': [
           { '@type': 'OnlineStore', '@id': `${site.url}/#store`, name: site.name, alternateName: 'FQFX', url: site.url, logo: `${site.url}/apple-icon.png`, image: `${site.url}/og.jpg`, description: site.description, areaServed: 'IN', slogan: 'Precision. Performance. Pure sound.', ...(site.email && { email: site.email }), ...(site.whatsapp && { telephone: `+${site.whatsapp}` }), ...(site.profiles.length && { sameAs: site.profiles.map((p) => p.url) }) },
           { '@type': 'WebSite', '@id': `${site.url}/#website`, url: site.url, name: site.name, publisher: { '@id': `${site.url}/#store` }, inLanguage: 'en-IN' },

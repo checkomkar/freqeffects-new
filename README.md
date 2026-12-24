@@ -32,7 +32,7 @@ The live site is https://freqeffects.vercel.app. Every push to `main` on GitHub 
 
 Copy `.env.example` to `.env.local`.
 
-1. Set `WHATSAPP_NUMBER` and customers can send you their cart as a WhatsApp message.
+1. Set `WHATSAPP_NUMBER` and customers can send you their cart as a WhatsApp message. It also switches on the floating "Custom order" button. `CONTACT_EMAIL` adds an email option, and the button stays hidden until one of the two is set.
 2. Add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` and they pay online instead. Use test keys first. Each order's items and address are saved in the order's Notes in your Razorpay dashboard. Turn on automatic payment capture there.
 3. Set `NEXT_PUBLIC_SITE_URL` to your domain before you build for launch. Search links, the sitemap and `llms.txt` all use it.
 
