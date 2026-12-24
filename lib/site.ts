@@ -16,7 +16,10 @@ export const site = {
   dispatchDays: '3 to 5 working days',
   returnDays: 7,
   /** Public profile links (Facebook, Instagram, Amazon). Used in the footer and in search data. */
-  profiles: [] as { label: string; url: string }[],
+  profiles: [
+    { label: 'Instagram', url: 'https://www.instagram.com/freqeffects/' },
+    { label: 'Facebook', url: 'https://www.facebook.com/profile.php?id=100067453219370' },
+  ] as { label: string; url: string }[],
 };
 
 export const shippingFor = (subtotal: number) => (subtotal === 0 || subtotal >= site.freeShippingFrom ? 0 : site.shippingFee);
