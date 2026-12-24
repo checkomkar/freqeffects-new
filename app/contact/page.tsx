@@ -16,7 +16,8 @@ export default function Contact() {
         {site.email && <a className="btn btn-line" href={`mailto:${site.email}`}>{site.email}</a>}
         {!any && <p>Our contact details will be here shortly.</p>}
       </div>
-      <p className="mt-10">Looking for shipping, returns or warranty? See <Link className="link" href="/policies/shipping">shipping</Link>, <Link className="link" href="/policies/returns">returns</Link> and <Link className="link" href="/policies/warranty">warranty</Link>.</p>
+      <p className="mt-10">Already ordered? <Link className="link" href="/track">Track your order</Link>.</p>
+      <p className="mt-3">Looking for shipping, returns or warranty? See <Link className="link" href="/policies/shipping">shipping</Link>, <Link className="link" href="/policies/returns">returns</Link> and <Link className="link" href="/policies/warranty">warranty</Link>.</p>
     </div>
   );
 }

@@ -52,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             <FooterList title="Shop" links={[...categories.map((c) => [c.title, `/cables/${c.slug}`] as [string, string]), ['Build a cable', '/build']]} />
             <FooterList title="Learn" links={[['Guides', '/guides'], ['Hear cable length', '/#tone'], ['About', '/about'], ['Contact', '/contact']]} />
-            <FooterList title="Orders" links={[['Shipping', '/policies/shipping'], ['Returns', '/policies/returns'], ['Warranty', '/policies/warranty'], ['Privacy', '/policies/privacy'], ['Terms', '/policies/terms']]} />
+            <FooterList title="Orders" links={[['Track your order', '/track'], ['Shipping', '/policies/shipping'], ['Returns', '/policies/returns'], ['Warranty', '/policies/warranty'], ['Privacy', '/policies/privacy'], ['Terms', '/policies/terms']]} />
           </div>
           <div className="wrap border-t border-white/25 pb-24 pt-6 text-[.95rem] text-white/75">
             <p className="max-w-[95ch]">Neutrik, Mogami, Klotz, Belden and Spectra are trademarks of their owners. We use their parts and are not affiliated with them.</p>

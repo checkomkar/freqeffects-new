@@ -66,7 +66,7 @@ export function CartView({ mode }: { mode: Mode }) {
         modal: { ondismiss: () => setBusy(false) },
         handler: async (r: RazorpayResult) => {
           const check = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(r) }).then((x) => x.json()).catch(() => null);
-          if (check?.ok) { cartEvent('purchase', lines, { transaction_id: r.razorpay_payment_id, value: data.amount / 100, shipping: order!.shipping }); router.push(`/thanks?payment=${encodeURIComponent(r.razorpay_payment_id)}`); return; }
+          if (check?.ok) { cartEvent('purchase', lines, { transaction_id: r.razorpay_payment_id, value: data.amount / 100, shipping: order!.shipping }); router.push(`/thanks?payment=${encodeURIComponent(r.razorpay_payment_id)}${check.number ? `&order=${check.number}` : ''}`); return; }
           setBusy(false);
           setError(`We could not confirm the payment. Do not pay again. Contact us with payment ID ${r.razorpay_payment_id}.`);
         },

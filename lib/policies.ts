@@ -4,7 +4,7 @@ import { rupees, site } from './site';
 export const policies: Record<string, { title: string; intro: string; sections: [string, string][] }> = {
   shipping: { title: 'Shipping', intro: `We ship across India. Cables are made to order and sent in ${site.dispatchDays}.`, sections: [
     ['Cost', `Shipping is ${rupees(site.shippingFee)} per order, and free for orders of ${rupees(site.freeShippingFrom)} or more.`],
-    ['Delivery time', 'After dispatch, delivery depends on the courier and your PIN code. We send you the tracking number when your parcel leaves.'],
+    ['Delivery time', 'After dispatch, delivery depends on the courier and your PIN code. We send you the tracking number when your parcel leaves. You can also follow your order on our Track your order page.'],
     ['Damaged parcels', 'If your parcel arrives open or damaged, take photos before unpacking and contact us within 48 hours.'],
   ] },
   returns: { title: 'Returns and refunds', intro: `You can return standard cables within ${site.returnDays} days of delivery if they are unused.`, sections: [
@@ -20,7 +20,8 @@ export const policies: Record<string, { title: string; intro: string; sections: 
   ] },
   privacy: { title: 'Privacy', intro: 'We collect only what we need to make and deliver your order.', sections: [
     ['What we collect', 'Your name, phone number, email, delivery address and what you ordered.'],
-    ['Who sees it', 'Razorpay processes payments and stores your order details for us. Our courier receives your name, phone number and address. We do not sell your details to anyone.'],
+    ['Who sees it', 'Razorpay processes payments and stores your order details for us. We also keep them in our own order book, which only we can open. It is stored by Neon, the site runs on Vercel, and Resend delivers our order emails. Our courier receives your name, phone number and address. We do not sell your details to anyone.'],
+    ['Tracking and sign-in checks', 'To stop people guessing order numbers, we keep a scrambled form of the internet address used on the tracking page. It is used for 15 minutes and cleared out regularly.'],
     ['Your device', 'Your cart is stored in your own browser. So are your delivery details, if you leave “Remember my details” ticked at checkout. Untick it to delete them. This site does not use advertising cookies.'],
     ...(site.gaId ? [['Visitor statistics', 'If you allow it, Google Analytics sets cookies and tells us which pages are visited, which cables are added to a cart or bought, and which site or assistant sent you here. We do not send it your name, phone number, email or address. If you say no, it is not loaded.'] as [string, string]] : []),
     ['Your choices', 'Contact us to see, correct or delete your details. We keep records of sales for as long as tax law requires.'],

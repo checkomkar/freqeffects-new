@@ -25,7 +25,7 @@ export function CustomOrder({ whatsapp, email }: { whatsapp: string; email: stri
     return () => { removeEventListener('scroll', check); removeEventListener('resize', check); };
   }, [path]);
 
-  if (path === '/cart') return null; // keep the payment form clear
+  if (path === '/cart' || path === '/orders') return null; // keep the payment form and the owner's page clear
 
   function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

@@ -8,8 +8,9 @@ import { readChoice, saveChoice, startAnalytics } from '@/lib/analytics';
 export function Analytics({ id }: { id: string }) {
   const path = usePathname();
   const [ask, setAsk] = useState(false);
-  useEffect(() => { const c = readChoice(); if (c === 'yes') startAnalytics(id); else setAsk(c === null); }, [id]);
-  if (!ask || path === '/cart' || path === '/build') return null; // these keep the bottom of the screen for paying and prices
+  const owner = path === '/orders'; // never counted
+  useEffect(() => { if (owner) return; const c = readChoice(); if (c === 'yes') startAnalytics(id); else setAsk(c === null); }, [id, owner]);
+  if (!ask || owner || path === '/cart' || path === '/build') return null; // these keep the bottom of the screen for paying and prices
   const answer = (v: 'yes' | 'no') => { saveChoice(v); setAsk(false); if (v === 'yes') startAnalytics(id); };
   return (
     <section aria-label="Visitor statistics" className="fixed inset-x-0 bottom-0 z-50 border-t border-black/30 bg-white p-5 text-black sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-md sm:border">

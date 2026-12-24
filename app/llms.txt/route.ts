@@ -25,6 +25,7 @@ ${guides.map((g) => `- [${g.title}](${u}/guides/${g.slug}): ${g.answer}`).join('
 ## Buying
 - Orders are paid online by UPI, card or netbanking at ${u}/cart. Delivery is within India only.
 ${['shipping', 'returns', 'warranty'].map((s) => `- [${policies[s].title}](${u}/policies/${s}): ${policies[s].intro} ${policies[s].sections[0][1]}`).join('\n')}
+- [Track an order](${u}/track): with an order number and mobile number.
 - [Contact](${u}/contact): custom cables, bulk orders and repairs.
 
 ## Common questions
