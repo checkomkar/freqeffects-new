@@ -22,9 +22,9 @@ test('longer never costs less', () => {
   }
 });
 test('listed prices are exact', () => {
-  assert.equal(priceOf(ok), 1490);
-  assert.equal(priceOf({ ...ok, length: 4 }), 1690);
-  assert.equal(priceOf({ ...ok, pack: 2 }), 2980);
+  assert.equal(priceOf(ok), 1530);
+  assert.equal(priceOf({ ...ok, length: 4 }), 1740);
+  assert.equal(priceOf({ ...ok, pack: 2 }), 3060);
   assert.ok(priceOf({ ...ok, finish: 'black' })! > priceOf(ok)!);
 });
 test('every plug choice on a product page has its own existing picture', () => {
@@ -38,7 +38,7 @@ test('every plug choice on a product page has its own existing picture', () => {
 test('flat plugs are sold in nickel only, and only on cables they fit', () => {
   const flat: Config = { ...ok, kind: 'patch', length: 0.2, ends: 'ff' };
   assert.deepEqual(finishesFor('ff'), ['nickel']);
-  assert.equal(priceOf(flat), 490);
+  assert.equal(priceOf(flat), 510); // 490 once Razorpay has taken its fee
   assert.equal(priceOf({ ...flat, finish: 'black' }), null);
   assert.ok(priceOf({ ...ok, ends: 'sf' }));
   assert.equal(priceOf({ ...ok, cable: 'mogami-2524', ends: 'sf' }), null);

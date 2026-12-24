@@ -39,7 +39,7 @@ Register at https://sell.amazon.in
 
 ## Pricing
 
-The CSV uses the website prices. Amazon deducts a referral fee, a closing fee, shipping and GST on its fees. Put each product through the fee calculator in Seller Central first. If the margin is thin, price higher on Amazon than on your own site.
+The CSV uses the website prices from before the Razorpay fee was added, because Amazon takes its own fees instead. Amazon deducts a referral fee, a closing fee, shipping and GST on its fees. Put each product through the fee calculator in Seller Central first. If the margin is thin, price higher on Amazon than on your own site.
 
 ## Shipping
 

@@ -68,6 +68,9 @@ export const packs: Record<Kind, number[]> = { instrument: [1, 2], patch: [1, 3,
 export const packLabel = (n: number) => (n === 1 ? 'Single' : n === 2 ? 'Pair' : `Pack of ${n}`);
 export const lengthLabel = (m: number) => (m < 1 ? `${Math.round(m * 100)} cm` : `${m} m`);
 
+/** What Razorpay keeps of each payment: 2% plus 18% GST on that fee. Prices are raised so this comes out of the total, not the cable. */
+export const paymentFee = 0.02 * 1.18;
+
 /** Returns the price in whole rupees, or null when the configuration cannot be built. */
 export function priceOf(c: Config): number | null {
   const k = Object.hasOwn(kinds, c?.kind) ? kinds[c.kind] : null;
@@ -79,7 +82,8 @@ export function priceOf(c: Config): number | null {
   const [a, b] = plugsOf[c.ends], plug = plugPrices[c.finish];
   // round up to the next price ending in 90
   const single = Math.ceil((spec.make + spec.perMetre * c.length + plug[a] + plug[b] + 10) / 100 - 1e-9) * 100 - 10;
-  return Math.round((single * c.pack * (c.kind === 'patch' && c.pack > 1 ? 0.95 : 1)) / 10) * 10;
+  const net = Math.round((single * c.pack * (c.kind === 'patch' && c.pack > 1 ? 0.95 : 1)) / 10) * 10;
+  return Math.ceil(net / (1 - paymentFee) / 10) * 10;
 }
 
 export function describe(c: Config) {
