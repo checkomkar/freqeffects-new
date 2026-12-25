@@ -8,7 +8,7 @@ import { readChoice, saveChoice, startAnalytics } from '@/lib/analytics';
 export function Analytics({ id }: { id: string }) {
   const path = usePathname();
   const [ask, setAsk] = useState(false);
-  const owner = path === '/orders'; // never counted
+  const owner = path.startsWith('/orders'); // never counted
   useEffect(() => { if (owner) return; const c = readChoice(); if (c === 'yes') startAnalytics(id); else setAsk(c === null); }, [id, owner]);
   if (!ask || owner || path === '/cart' || path === '/build') return null; // these keep the bottom of the screen for paying and prices
   const answer = (v: 'yes' | 'no') => { saveChoice(v); setAsk(false); if (v === 'yes') startAnalytics(id); };

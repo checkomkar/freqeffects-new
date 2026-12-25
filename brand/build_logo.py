@@ -103,7 +103,7 @@ T, B = -60, 60    # cap line and baseline (centre-lines)
 GAP = 3.6         # the break where one line crosses another
 
 
-def letters(W=W, GAP=GAP, join_only=False):
+def letters(W=W, GAP=GAP):
     f1 = union(poly([(647, T), (611, T), (611, B)], W, 9), capsule(611, 0, 640, 0, W))
     # Q ring, broken where its tail leaves
     l, r, rad = 658, 700, 14
@@ -124,9 +124,25 @@ def letters(W=W, GAP=GAP, join_only=False):
     under = minus(capsule(804, T, 768, B, W), capsule(768, T, 804, B, W + 2 * GAP))
     # keep the lower half joined, as in the original mark
     under = union(under, capsule(786, 0, 768, B, W))
-    if join_only:
-        return union(ring, link)
     return union(f1, ring, link, over, under)
+
+
+def small_letters(W=15, GAP=3):
+    """The same letters for tiny sizes: heavier, shorter arms, wider gaps."""
+    def f(x, foot):
+        return union(poly([(x + 27, T), (x, T), (x, foot)], W, 9), capsule(x, 0, x + 22, 0, W))
+    l, r, rad = 50, 90, 14
+    ring = union(
+        capsule(l + rad, T, r - rad, T, W), capsule(l + rad, B, r - rad, B, W),
+        capsule(l, T + rad, l, B - rad, W), capsule(r, T + rad, r, B - rad, W),
+        bend(l + rad, T + rad, rad, math.pi, 1.5 * math.pi, W),
+        bend(r - rad, T + rad, rad, 1.5 * math.pi, 2 * math.pi, W),
+        bend(r - rad, B - rad, rad, 0, .5 * math.pi, W),
+        bend(l + rad, B - rad, rad, .5 * math.pi, math.pi, W))
+    tail = (72, B - 22, 112, B + 22)
+    ring = minus(ring, capsule(*tail, W + 2 * GAP))
+    return union(f(0, B), ring, capsule(*tail, W), f(112, B + 22),
+                 capsule(162, T, 200, B, W), capsule(200, T, 162, B, W))
 
 
 HALF = [21, 30, 43, 52, 70, 43, 27, 14, 31, 15]  # bar half-heights, inside out
@@ -246,11 +262,11 @@ def main():
     save("fqfx-icon", [(icon, WHITE)], bg=RED, box=(0, 0, 512, 512))
     save("fqfx-icon-black", [(icon, BLACK)], box=(0, 0, 512, 512))
 
-    # favicon: only the patched Q-to-F join survives at 16 px
-    qf = letters(14, 4.4, join_only=True)
-    b = qf.bounds
-    fk = 2.75
-    fav = moved(qf, 256 - (b[0] + b[2]) / 2 * fk, 256 - (b[1] + b[3]) / 2 * fk, fk)
+    # favicon: all four letters, redrawn bolder for browser tabs
+    fav = small_letters()
+    b = fav.bounds
+    fk = 460 / (b[2] - b[0])
+    fav = moved(fav, 256 - (b[0] + b[2]) / 2 * fk, 256 - (b[1] + b[3]) / 2 * fk, fk)
     save("favicon", [(fav, WHITE)], bg=RED, box=(0, 0, 512, 512), radius=96)
 
 
